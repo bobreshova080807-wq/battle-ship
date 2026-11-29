@@ -1,0 +1,67 @@
+package com.university.battleship.tournament;
+
+import com.university.battleship.event.GameEvent;
+import com.university.battleship.event.ShotEvent;
+import com.university.battleship.model.*;
+import com.university.battleship.service.FleetGenerator;
+import com.university.battleship.service.GameService;
+import com.university.battleship.strategy.ShotStrategy;
+
+import java.util.List;
+import java.util.Random;
+
+public final class Tournament {
+    private final int countGame;
+    private final int countMine;
+    private final long seed;
+
+    public Tournament(int countGame, int countMine, long seed){
+        this.countGame = countGame;
+        this.countMine = countMine;
+        this.seed = seed;
+    }
+
+    private TournamentResult playGame(ShotStrategy strategy1, ShotStrategy strategy2, Random random){
+        GameService gameService = new GameService(random);
+        FleetGenerator fleetGenerator = new FleetGenerator(random);
+
+        Fleet fleet1 = fleetGenerator.generate(countMine);
+        Fleet fleet2 = fleetGenerator.generate(countMine);
+
+        Player player1 = new Player("Игрок 1", fleet1, new Board(fleet1), new Knowledge());
+        Player player2 = new Player("Игрок 2", fleet2, new Board(fleet2), new Knowledge());
+
+        Player current = player1;
+        Player opponent = player2;
+
+        ShotStrategy currentStrategy = strategy1;
+        ShotStrategy opponentStrategy = strategy2;
+
+        int player1Shots = 0;
+        int player2Shots = 0;
+        int allShots = 0;
+
+        while(true){
+            Coordinate shot = currentStrategy.chooseShot(player1.knowledge());
+            List<GameEvent> events = gameService.applyShot(current, opponent, shot);
+
+            if (current == player1) player1Shots++;
+            else player2Shots++;
+            allShots++;
+
+            String winner = gameService.checkWinner(player1, player2);
+            if (winner != null){
+                String loser = winner.equals(player1.name()) ? player2.name() : player1.name();
+                int winnerShots = winner.equals(player1.name()) ? player1Shots : player2Shots;
+                int loserShots = winner.equals(player1.name()) ? player2Shots : player1Shots;
+
+                return new TournamentResult(winner, loser, allShots, winnerShots, loserShots);
+            }
+
+
+
+        }
+
+    }
+
+}
