@@ -7,6 +7,7 @@ import com.university.battleship.service.FleetGenerator;
 import com.university.battleship.service.GameService;
 import com.university.battleship.strategy.ShotStrategy;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
@@ -58,10 +59,34 @@ public final class Tournament {
                 return new TournamentResult(winner, loser, allShots, winnerShots, loserShots);
             }
 
+            boolean hit = events.stream().filter(e -> e instanceof ShotEvent se).allMatch(
+            e -> {ShotResult r = ((ShotEvent) e).shotResult();
+            return r != ShotResult.MISS && r != ShotResult.SUBMARINE_MISSED;
+            });
 
+            if (!hit){
+                Player temp = current;
+                current = opponent;
+                opponent = temp;
+
+                ShotStrategy tempStrategy = currentStrategy;
+                currentStrategy = opponentStrategy;
+                opponentStrategy = tempStrategy;
+            }
 
         }
 
+    }
+
+    public TournamentStatistics run(ShotStrategy strategy1, ShotStrategy strategy2){
+        List<TournamentResult> results = new ArrayList<>();
+        Random random = new Random(seed);
+
+        for (int i = 0; i < countGame; i++){
+            TournamentResult result = playGame(strategy1, strategy2, random);
+            results.add(result);
+        }
+        return new TournamentStatistics(results);
     }
 
 }
