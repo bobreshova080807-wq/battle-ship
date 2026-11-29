@@ -12,6 +12,10 @@ public final class TournamentStatistics {
         this.result = result;
     }
 
+    public List<TournamentResult> getResults(){
+        return List.copyOf(result);
+    }
+
     public Map<String, Long> getWinCount(){
         return result.stream().collect(Collectors.groupingBy(TournamentResult::winner, Collectors.counting()));
     }
