@@ -11,18 +11,44 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * Турнир между двумя стратегиями.
+ *
+ * <p>Проводит заданное количество партий и собирает результаты.
+ * Каждая партия использует отдельный {@link GameService} и {@link FleetGenerator},
+ * но общий {@link Random} (для воспроизводимости).
+ */
 public final class Tournament {
     private final int countGame;
     private final int countMine;
     private final long seed;
 
-    public Tournament(int countGame, int countMine, long seed){
+    /** Максимальное количество выстрелов в одной партии (предохранитель от бесконечных циклов). */
+    private static final int MAX_SHOTS_PER_GAME = 1000;
+
+    /**
+     * Создаёт турнир.
+     *
+     * @param countGame количество партий
+     * @param countMine количество мин у каждого игрока
+     * @param seed      зерно генератора случайных чисел
+     */
+    public Tournament(int countGame, int countMine, long seed) {
         this.countGame = countGame;
         this.countMine = countMine;
         this.seed = seed;
     }
 
-    private TournamentResult playGame(ShotStrategy strategy1, ShotStrategy strategy2, Random random){
+    /**
+     * Проводит одну партию.
+     *
+     * @param strategy1 стратегия первого игрока
+     * @param strategy2 стратегия второго игрока
+     * @param random    генератор случайных чисел (общий для всей партии)
+     * @return результат партии
+     * @throws IllegalStateException если партия не завершилась за MAX_SHOTS_PER_GAME выстрелов
+     */
+    private TournamentResult playGame(ShotStrategy strategy1, ShotStrategy strategy2, Random random) {
         GameService gameService = new GameService(random);
         FleetGenerator fleetGenerator = new FleetGenerator(random);
 
@@ -42,8 +68,8 @@ public final class Tournament {
         int player2Shots = 0;
         int allShots = 0;
 
-        while(true){
-            Coordinate shot = currentStrategy.chooseShot(player1.knowledge());
+        while (allShots < MAX_SHOTS_PER_GAME) {
+            Coordinate shot = currentStrategy.chooseShot(current.knowledge());
             List<GameEvent> events = gameService.applyShot(current, opponent, shot);
 
             if (current == player1) player1Shots++;
@@ -51,7 +77,7 @@ public final class Tournament {
             allShots++;
 
             String winner = gameService.checkWinner(player1, player2);
-            if (winner != null){
+            if (winner != null) {
                 String loser = winner.equals(player1.name()) ? player2.name() : player1.name();
                 int winnerShots = winner.equals(player1.name()) ? player1Shots : player2Shots;
                 int loserShots = winner.equals(player1.name()) ? player2Shots : player1Shots;
@@ -59,12 +85,18 @@ public final class Tournament {
                 return new TournamentResult(winner, loser, allShots, winnerShots, loserShots);
             }
 
-            boolean hit = events.stream().filter(e -> e instanceof ShotEvent se).allMatch(
-            e -> {ShotResult r = ((ShotEvent) e).shotResult();
-            return r != ShotResult.MISS && r != ShotResult.SUBMARINE_MISSED;
-            });
+            boolean hit = events.stream()
+                    .filter(e -> e instanceof ShotEvent)
+                    .map(e -> (ShotEvent) e)
+                    .anyMatch(e -> {
+                        ShotResult r = e.shotResult();
+                        return r != ShotResult.MISS
+                                && r != ShotResult.SUBMARINE_MISSED
+                                && r != ShotResult.ALREADY_SHOT;
+                    });
 
-            if (!hit){
+            if (!hit) {
+                // Меняем игрока
                 Player temp = current;
                 current = opponent;
                 opponent = temp;
@@ -73,20 +105,29 @@ public final class Tournament {
                 currentStrategy = opponentStrategy;
                 opponentStrategy = tempStrategy;
             }
-
         }
 
+        throw new IllegalStateException(
+                "Партия не завершилась за " + MAX_SHOTS_PER_GAME + " выстрелов. " +
+                        "Возможен логический баг в механике или стратегиях."
+        );
     }
 
-    public TournamentStatistics run(ShotStrategy strategy1, ShotStrategy strategy2){
+    /**
+     * Проводит турнир.
+     *
+     * @param strategy1 стратегия первого игрока
+     * @param strategy2 стратегия второго игрока
+     * @return статистика турнира
+     */
+    public TournamentStatistics run(ShotStrategy strategy1, ShotStrategy strategy2) {
         List<TournamentResult> results = new ArrayList<>();
         Random random = new Random(seed);
 
-        for (int i = 0; i < countGame; i++){
+        for (int i = 0; i < countGame; i++) {
             TournamentResult result = playGame(strategy1, strategy2, random);
             results.add(result);
         }
         return new TournamentStatistics(results);
     }
-
 }

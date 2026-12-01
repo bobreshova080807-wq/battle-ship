@@ -4,6 +4,7 @@ import com.university.battleship.model.*;
 import com.university.battleship.rules.PlacementRules;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Random;
 
@@ -13,18 +14,13 @@ import java.util.Random;
  * <p>Использует заданный генератор случайных чисел для воспроизводимости.
  * Один и тот же посев даёт одинаковый флот.
  *
- * <p>Генерирует стандартный набор кораблей и заданное количество мин.
+ * <p>Корабли размещаются от больших к маленьким (линкор → катера),
+ * чтобы гарантировать размещение крупных кораблей.
  */
 public final class FleetGenerator {
+    private final Random random;
 
-    private Random random;
-
-    /**
-     * Создаёт генератор с заданным генератором случайных чисел.
-     *
-     * @param random генератор случайных чисел (с задаваемым зерном)
-     */
-    public FleetGenerator(Random random){
+    public FleetGenerator(Random random) {
         this.random = random;
     }
 
@@ -33,89 +29,101 @@ public final class FleetGenerator {
      *
      * @param mineCount количество мин для размещения
      * @return сгенерированный флот
-     * @throws IllegalStateException если не удалось разместить корабль за 1000 попыток
      */
-    public Fleet generate(int mineCount){
+    public Fleet generate(int mineCount) {
         List<Ship> ships = new ArrayList<>();
 
-        // Размещаем корабли по типам
-        for (ShipType type : ShipType.values()){
-            for (int i = 0; i < type.getCount(); i++){
-                Ship ship = placeRandomShip(type, ships);
+        // Сортируем типы кораблей по убыванию размера (линкор → катера)
+        List<ShipType> sortedTypes = new ArrayList<>(List.of(ShipType.values()));
+        sortedTypes.sort(Comparator.comparingInt(ShipType::getSize).reversed());
+
+        // Размещаем корабли от больших к маленьким
+        for (ShipType type : sortedTypes) {
+            for (int i = 0; i < type.getCount(); i++) {
+                Ship ship = placeShip(type, ships);
                 ships.add(ship);
             }
         }
 
         // Размещаем мины
         List<Mine> mines = placeRandomMines(ships, mineCount);
-        return new Fleet(ships, mines);
 
+        return new Fleet(ships, mines);
     }
 
     /**
-     * Размещает корабль случайным образом на поле.
+     * Размещает корабль перебором всех возможных позиций.
+     * Собирает все валидные позиции и выбирает случайную.
      *
      * @param type     тип корабля
      * @param existing уже размещённые корабли
      * @return размещённый корабль
-     * @throws IllegalStateException если не удалось разместить за 1000 попыток
+     * @throws IllegalStateException если нет валидных позиций
      */
-    private Ship placeRandomShip(ShipType type, List<Ship> existing){
-        int maxAttempts = 1000;
-        for (int att = 0; att < maxAttempts; att++){
-            boolean hor = random.nextBoolean();
-            int row = random.nextInt(Coordinate.BOARD_SIZE);
-            int col = random.nextInt(Coordinate.BOARD_SIZE);
+    private Ship placeShip(ShipType type, List<Ship> existing) {
+        List<List<Coordinate>> allValidPositions = new ArrayList<>();
 
-            List<Coordinate> cells = new ArrayList<>();
-            boolean valid = true;
-
-            for (int i = 0; i < type.getSize(); i++){
-                int r = hor ? row : row + i;
-                int c = hor ? col + i : col;
-
-                if (r >= Coordinate.BOARD_SIZE || c >= Coordinate.BOARD_SIZE){
-                    valid = false;
-                    break;
+        for (int row = 0; row < Coordinate.BOARD_SIZE; row++) {
+            for (int col = 0; col < Coordinate.BOARD_SIZE; col++) {
+                // Горизонтальное размещение
+                if (col + type.getSize() <= Coordinate.BOARD_SIZE) {
+                    List<Coordinate> horizontal = new ArrayList<>();
+                    for (int i = 0; i < type.getSize(); i++) {
+                        horizontal.add(new Coordinate(row, col + i));
+                    }
+                    Ship ship = new Ship(type, horizontal);
+                    if (PlacementRules.canPlace(ship, existing)) {
+                        allValidPositions.add(horizontal);
+                    }
                 }
-                cells.add(new Coordinate(r, c));
-            }
 
-            if (valid){
-                Ship ship = new Ship(type, cells);
-                if (PlacementRules.canPlace(ship, existing)){
-                    return ship;
+                // Вертикальное размещение (только для кораблей > 1 клетки)
+                if (type.getSize() > 1 && row + type.getSize() <= Coordinate.BOARD_SIZE) {
+                    List<Coordinate> vertical = new ArrayList<>();
+                    for (int i = 0; i < type.getSize(); i++) {
+                        vertical.add(new Coordinate(row + i, col));
+                    }
+                    Ship ship = new Ship(type, vertical);
+                    if (PlacementRules.canPlace(ship, existing)) {
+                        allValidPositions.add(vertical);
+                    }
                 }
             }
-
         }
 
-        throw new IllegalArgumentException("Не удалось разместить корабль: " + type.getName());
+        if (allValidPositions.isEmpty()) {
+            throw new IllegalStateException(
+                    "Не удалось разместить корабль: " + type.getName() +
+                            ". Валидных позиций: 0. Уже размещено кораблей: " + existing.size()
+            );
+        }
+
+        List<Coordinate> chosen = allValidPositions.get(random.nextInt(allValidPositions.size()));
+        return new Ship(type, chosen);
     }
 
     /**
      * Размещает мины случайным образом (не на кораблях).
-     *
-     * @param ships размещённые корабли
-     * @param count количество мин для размещения
-     * @return список размещённых мин
      */
-    private List<Mine> placeRandomMines(List<Ship> ships, int count){
+    private List<Mine> placeRandomMines(List<Ship> ships, int count) {
         List<Mine> mines = new ArrayList<>();
-        List<Coordinate> occupied = ships.stream().flatMap(ship -> ship.getCells().stream()).toList();
+        List<Coordinate> occupied = ships.stream()
+                .flatMap(ship -> ship.getCells().stream())
+                .toList();
 
         int attempts = 0;
-        while (mines.size() < count && attempts < 10000){
+        while (mines.size() < count && attempts < 10000) {
             int row = random.nextInt(Coordinate.BOARD_SIZE);
             int col = random.nextInt(Coordinate.BOARD_SIZE);
             Coordinate coord = new Coordinate(row, col);
 
-            if (!occupied.contains(coord) && mines.stream().noneMatch(mine -> mine.getCoord().equals(coord))){
+            if (!occupied.contains(coord)
+                    && mines.stream().noneMatch(m -> m.getCoord().equals(coord))) {
                 mines.add(new Mine(coord));
             }
             attempts++;
         }
+
         return mines;
     }
-
 }
