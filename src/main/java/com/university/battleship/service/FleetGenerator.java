@@ -29,6 +29,7 @@ public final class FleetGenerator {
      *
      * @param mineCount количество мин для размещения
      * @return сгенерированный флот
+     * @throws IllegalStateException если не удалось разместить корабль
      */
     public Fleet generate(int mineCount) {
         List<Ship> ships = new ArrayList<>();
@@ -104,6 +105,10 @@ public final class FleetGenerator {
 
     /**
      * Размещает мины случайным образом (не на кораблях).
+     *
+     * @param ships размещённые корабли
+     * @param count количество мин для размещения
+     * @return список размещённых мин
      */
     private List<Mine> placeRandomMines(List<Ship> ships, int count) {
         List<Mine> mines = new ArrayList<>();

@@ -100,6 +100,15 @@ public final class Fleet{
     }
 
     /**
+     * Помечает мину как выданную противнику.
+     *
+     * @param coord координаты мины
+     */
+    public void revealMine(Coordinate coord) {
+        revealedMines.add(coord);
+    }
+
+    /**
      * Возвращает true, если мина по данной координате уже была выдана противнику.
      */
     public boolean isMineRevealed(Coordinate coord) {

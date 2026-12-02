@@ -104,6 +104,15 @@ public final class Ship {
     }
 
     /**
+     * Возвращает защитную копию списка подбитых клеток.
+     *
+     * @return неизменяемый список подбитых клеток
+     */
+    public List<Coordinate> getHitCells() {
+        return Collections.unmodifiableSet(hitCells).stream().toList();
+    }
+
+    /**
      * Возвращает true, если корабль потоплен (все клетки поражены).
      *
      * @return true, если корабль потоплен

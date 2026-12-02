@@ -14,9 +14,14 @@ import java.util.Random;
 /**
  * Турнир между двумя стратегиями.
  *
- * <p>Проводит заданное количество партий и собирает результаты.
- * Каждая партия использует отдельный {@link GameService} и {@link FleetGenerator},
- * но общий {@link Random} (для воспроизводимости).
+ * <p>Проводит заданное количество партий последовательно
+ * и собирает результаты. Каждая партия использует отдельный
+ * {@link GameService} и {@link FleetGenerator}, но общий {@link Random}
+ * (для воспроизводимости).
+ *
+ * <p>Имеет предохранитель от бесконечных циклов: если партия
+ * не завершается за {@value #MAX_SHOTS_PER_GAME} выстрелов,
+ * выбрасывается {@link IllegalStateException}.
  */
 public final class Tournament {
     private final int countGame;
@@ -96,7 +101,6 @@ public final class Tournament {
                     });
 
             if (!hit) {
-                // Меняем игрока
                 Player temp = current;
                 current = opponent;
                 opponent = temp;
