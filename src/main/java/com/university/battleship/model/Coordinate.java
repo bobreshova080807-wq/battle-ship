@@ -91,9 +91,11 @@ public record Coordinate(int row, int col) {
      *
      * @return строковое представление координат
      */
+    private static final char[] COLS = {'А', 'Б', 'В', 'Г', 'Д', 'Е', 'Ж', 'З', 'И', 'К'};
+
     @Override
-    public String toString(){
-        return (char) ('А' + col) + " " + (row + 1);
+    public String toString() {
+        return COLS[col] + " " + (row + 1);
     }
 
 }
