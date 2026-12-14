@@ -12,6 +12,8 @@ public final class Fleet{
     private final List<Ship> ships;
     private final List<Mine> mines;
     private final Set<Coordinate> revealedMines;
+    private final Set<Coordinate> explodedMines = new HashSet<>();
+
 
     /**
      * Создаёт флот из списка кораблей и мин.
@@ -135,9 +137,24 @@ public final class Fleet{
     /**
      * Возвращает количество активных (не выданных) мин.
      */
+    public void explodeMine(Coordinate coord) {
+        explodedMines.add(coord);
+    }
+
     public int getActiveMinesCount() {
         return (int) mines.stream()
-                .filter(mine -> !revealedMines.contains(mine.getCoord()))
+                .filter(mine -> !revealedMines.contains(mine.getCoord())
+                        && !explodedMines.contains(mine.getCoord()))
                 .count();
     }
+
+    public Set<Coordinate> getExplodedMines() {
+        return Collections.unmodifiableSet(explodedMines);
+    }
+
+    public Set<Coordinate> getRevealedMines() {
+        return Collections.unmodifiableSet(revealedMines);
+    }
+
+
 }

@@ -3,10 +3,7 @@ package com.university.battleship.service;
 import com.university.battleship.event.*;
 import com.university.battleship.model.*;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import java.util.Random;
+import java.util.*;
 
 public final class GameService {
 
@@ -119,8 +116,12 @@ public final class GameService {
                 } else {
                     Mine mine = victim.fleet().getMineAt(coord);
                     result = ShotResult.MINE_HIT;
+
                     victimBoard.updateCell(coord, CellState.MINE_EXPLODED);
                     shooter.knowledge().update(coord, CellState.MINE_EXPLODED);
+
+                    // Помечаем мину как взорванную
+                    victim.fleet().explodeMine(mine.getCoord());
 
                     List<Coordinate> affected = explodeMine(victim, mine, shooter);
                     events.add(new MineExplodedEvent(
@@ -209,26 +210,54 @@ public final class GameService {
     }
 
     private List<Coordinate> explodeMine(Player victim, Mine mine, Player shooter) {
+        return explodeMine(victim, mine, shooter, new HashSet<>());
+    }
+
+    private List<Coordinate> explodeMine(Player victim, Mine mine, Player shooter,
+                                         Set<Coordinate> explodedMines) {
+        if (explodedMines.contains(mine.getCoord())) {
+            return new ArrayList<>();
+        }
+        explodedMines.add(mine.getCoord());
+
         List<Coordinate> affected = new ArrayList<>();
         List<Coordinate> area = mine.getCoord().inRadius(mine.getRadius());
+        List<Mine> chain = new ArrayList<>();
 
         for (Coordinate cell : area) {
+            if (cell.equals(mine.getCoord())) continue;
+
+            // Обновляем только поле жертвы
+            victim.board().updateCell(cell, CellState.MINE_EXPLODED);
+
+            // Стреляющий видит результат
+            shooter.knowledge().update(cell, CellState.MINE_EXPLODED);
+
+            // Корабли жертвы в радиусе взрыва
             Ship ship = victim.fleet().getShipAt(cell);
             if (ship != null && !ship.isSunk()) {
                 boolean sunk = ship.hit(cell);
                 victim.board().updateCell(cell, sunk ? CellState.SUNK : CellState.HIT);
                 shooter.knowledge().update(cell, sunk ? CellState.SUNK : CellState.HIT);
                 affected.add(cell);
-
                 if (sunk) {
                     for (Coordinate c : ship.getCells()) {
                         victim.board().updateCell(c, CellState.SUNK);
                         shooter.knowledge().update(c, CellState.SUNK);
                     }
                 }
+            } else {
+                // Цепная реакция
+                Mine other = victim.fleet().getMineAt(cell);
+                if (other != null && !explodedMines.contains(other.getCoord())) {
+                    chain.add(other);
+                }
             }
         }
 
+        for (Mine m : chain) {
+            affected.addAll(explodeMine(victim, m, shooter, explodedMines));
+        }
         return affected;
     }
 

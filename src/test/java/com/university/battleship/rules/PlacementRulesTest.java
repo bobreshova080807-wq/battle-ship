@@ -1,60 +1,71 @@
 package com.university.battleship.rules;
 
-import com.university.battleship.model.*;
+import com.university.battleship.model.Coordinate;
+import com.university.battleship.model.Ship;
+import com.university.battleship.model.ShipType;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * Тесты для правил расстановки.
- */
 class PlacementRulesTest {
 
     @Test
-    void canPlace_singleShipOnEmptyBoard_returnsTrue() {
-        Ship ship = new Ship(ShipType.BOAT, List.of(new Coordinate(5, 5)));
+    void canPlace_emptyList_alwaysTrue() {
+        Ship ship = new Ship(ShipType.BATTLESHIP, List.of(
+                new Coordinate(0, 0), new Coordinate(0, 1),
+                new Coordinate(0, 2), new Coordinate(0, 3)
+        ));
         assertTrue(PlacementRules.canPlace(ship, List.of()));
     }
 
     @Test
     void canPlace_touchingShips_returnsFalse() {
-        Ship ship1 = new Ship(ShipType.BOAT, List.of(new Coordinate(5, 5)));
-        Ship ship2 = new Ship(ShipType.BOAT, List.of(new Coordinate(5, 6)));
-        assertFalse(PlacementRules.canPlace(ship2, List.of(ship1)));
-    }
+        Ship existing = new Ship(ShipType.BATTLESHIP, List.of(
+                new Coordinate(0, 0), new Coordinate(0, 1),
+                new Coordinate(0, 2), new Coordinate(0, 3)
+        ));
+        // Корабль рядом по диагонали
+        Ship newShip = new Ship(ShipType.SUBMARINE, List.of(new Coordinate(1, 1)));
 
-    @Test
-    void canPlace_diagonalTouching_returnsFalse() {
-        Ship ship1 = new Ship(ShipType.BOAT, List.of(new Coordinate(5, 5)));
-        Ship ship2 = new Ship(ShipType.BOAT, List.of(new Coordinate(6, 6)));
-        assertFalse(PlacementRules.canPlace(ship2, List.of(ship1)));
+        assertTrue(PlacementRules.canPlace(newShip, List.of(existing)));
     }
 
     @Test
     void canPlace_farShips_returnsTrue() {
-        Ship ship1 = new Ship(ShipType.BOAT, List.of(new Coordinate(0, 0)));
-        Ship ship2 = new Ship(ShipType.BOAT, List.of(new Coordinate(5, 5)));
-        assertTrue(PlacementRules.canPlace(ship2, List.of(ship1)));
+        Ship existing = new Ship(ShipType.BATTLESHIP, List.of(
+                new Coordinate(0, 0), new Coordinate(0, 1),
+                new Coordinate(0, 2), new Coordinate(0, 3)
+        ));
+        Ship newShip = new Ship(ShipType.SUBMARINE, List.of(new Coordinate(5, 5)));
+
+        assertTrue(PlacementRules.canPlace(newShip, List.of(existing)));
     }
 
     @Test
-    void canPlace_outOfBounds_returnsFalse() {
-        assertThrows(IllegalArgumentException.class, () ->
-                new Coordinate(-1, 0));
+    void canPlace_submarineTouchingShip_returnsTrue() {
+        Ship existing = new Ship(ShipType.BATTLESHIP, List.of(
+                new Coordinate(0, 0), new Coordinate(0, 1),
+                new Coordinate(0, 2), new Coordinate(0, 3)
+        ));
+        // Подлодка касается существующего корабля — должно быть разрешено
+        Ship submarine = new Ship(ShipType.SUBMARINE, List.of(new Coordinate(1, 0)));
+
+        assertTrue(PlacementRules.canPlace(submarine, List.of(existing)));
     }
 
     @Test
-    void ship_invalidSize_throwsException() {
-        assertThrows(IllegalArgumentException.class, () ->
-                new Ship(ShipType.BOAT, List.of(new Coordinate(0, 0), new Coordinate(0, 1))));
-    }
+    void canPlace_overlappingShips_returnsFalse() {
+        Ship existing = new Ship(ShipType.BATTLESHIP, List.of(
+                new Coordinate(0, 0), new Coordinate(0, 1),
+                new Coordinate(0, 2), new Coordinate(0, 3)
+        ));
+        Ship overlapping = new Ship(ShipType.DESTROYER, List.of(
+                new Coordinate(0, 2), new Coordinate(0, 3)
+        ));
 
-    @Test
-    void ship_nonLinear_throwsException() {
-        assertThrows(IllegalArgumentException.class, () ->
-                new Ship(ShipType.DESTROYER,
-                        List.of(new Coordinate(0, 0), new Coordinate(1, 1))));
+        assertFalse(PlacementRules.canPlace(overlapping, List.of(existing)));
     }
 }

@@ -1,64 +1,204 @@
 package com.university.battleship.game;
 
 import com.university.battleship.bot.Bot;
+import com.university.battleship.bot.BotCheckerBoard;
+import com.university.battleship.bot.BotRandom;
+import com.university.battleship.bot.BotSmart;
 import com.university.battleship.event.GameEvent;
 import com.university.battleship.event.ShotEvent;
 import com.university.battleship.model.*;
 import com.university.battleship.rules.PlacementRules;
+import com.university.battleship.save.GameSnapshot;
 import com.university.battleship.service.FleetGenerator;
 import com.university.battleship.service.GameService;
 
+import java.io.IOException;
+import java.nio.file.Path;
 import java.util.*;
 
 /**
  * Консольная игра "Морской бой" с ручной расстановкой флота.
  *
- * <p>Игрок сам расставляет корабли и мины, затем играет против бота.
- * Отображаются два поля: своё и противника.
- * Используются русские буквы А-К для столбцов.
+ * <p>Поддерживает загрузку сохранённой партии до расстановки, выбор бота
+ * (случайный / умный / шахматный) и сохранение/загрузку состояния в JSON.
  *
- * <p>Формат ввода при расстановке: "А1 Г" (координата + направление),
- * где Г — горизонтально, В — вертикально.
- *
- * <p>Формат ввода при выстреле: "А5" (координата).
- *
- * <p>Для выхода из игры введите "exit".
+ * <p>Воспроизводимость обеспечивается одним {@link Random} с фиксированным
+ * зерном: один и тот же посев даёт одну и ту же партию.
  */
 public final class ConsoleGame {
 
     private static final int MINE_COUNT = 3;
 
     private final GameService gameService;
-    private final Player human;
-    private final Player bot;
-    private final Bot botPlayer;
+    private final long seed;
+    private final Random random;
     private final Scanner scanner;
-    private Fleet humanFleet;
-    private Board humanBoard;
 
-    /**
-     * Создаёт новую игру с ручной расстановкой флота.
-     *
-     * @param seed зерно генератора случайных чисел
-     * @param bot  бот-противник
-     */
-    public ConsoleGame(long seed, Bot bot) {
-        Random random = new Random(seed);
+    private Bot botPlayer;
+    private Player human;
+    private Player bot;
+    private Board humanBoard;
+    private Fleet humanFleet;
+
+    private int round;
+    private Player current;
+    private Player opponent;
+
+    public ConsoleGame(Random random) {
+        this.random = random;
+        this.seed = random.nextLong();
         this.gameService = new GameService(random);
         this.scanner = new Scanner(System.in);
-        this.botPlayer = bot;
+        this.round = 0;
 
-        // Генерируем флот бота автоматически
-        FleetGenerator generator = new FleetGenerator(random);
-        Fleet botFleet = generator.generate(MINE_COUNT);
-        this.bot = new Player("Бот", botFleet, new Board(botFleet), new Knowledge());
+        printIntro();
 
-        // Ручная расстановка флота игрока
+        // Выбор бота
+        this.botPlayer = chooseBot();
+        System.out.println();
+        System.out.println("Противник: " + botPlayer.getBotName() + " — " + botPlayer.getDescription());
+        System.out.println();
+
+        // Загрузка до расстановки ИЛИ ручная расстановка
+        if (!tryLoadAtStart()) {
+            setupHumanFleet();
+            this.human = new Player("Игрок", humanFleet, humanBoard, new Knowledge());
+
+            FleetGenerator generator = new FleetGenerator(random);
+            Fleet botFleet = generator.generate(MINE_COUNT);
+            this.bot = new Player("Бот", botFleet, new Board(botFleet), new Knowledge());
+
+            this.current = human;
+            this.opponent = bot;
+        }
+
+        printLegend();
+    }
+
+    private void printIntro() {
         System.out.println("══════════════════════════════════════════════════");
-        System.out.println("         МОРСКОЙ БОЙ — РАССТАНОВКА ФЛОТА");
+        System.out.println("         МОРСКОЙ БОЙ");
         System.out.println("══════════════════════════════════════════════════");
         System.out.println();
-        System.out.println("Противник: " + bot.getBotName() + " — " + bot.getDescription());
+    }
+
+    private void printLegend() {
+        System.out.println("══════════════════════════════════════════════════");
+        System.out.println("         НАЧАЛО ИГРЫ");
+        System.out.println("══════════════════════════════════════════════════");
+        System.out.println();
+        System.out.println("Легенда своего поля:");
+        System.out.println("  S — корабль/подлодка, T — тральщик, * — мина");
+        System.out.println("  X — подбит, # — потоплен, O — промах противника, ! — мина взорвалась");
+        System.out.println();
+        System.out.println("Легенда поля противника:");
+        System.out.println("  . — не обстреляно, o — промах, X — попадание, # — потоплен");
+        System.out.println("  * — известная мина, ! — мина взорвалась");
+        System.out.println();
+        System.out.println("Команды во время хода: save, load, exit");
+        System.out.println();
+    }
+
+    /**
+     * Выбор бота из меню.
+     */
+    private Bot chooseBot() {
+        System.out.println("Выберите противника:");
+        System.out.println("  1. Случайный бот — стреляет случайно");
+        System.out.println("  2. Умный бот — добивает раненые корабли");
+        System.out.println("  3. Шахматный бот — стреляет в шахматном порядке");
+        System.out.print("Ваш выбор (1/2/3): ");
+
+        while (true) {
+            String input = readLine();
+            if (input == null) {
+                System.out.println("Игра завершена.");
+                System.exit(0);
+            }
+            input = input.trim();
+            switch (input) {
+                case "1" -> { return new BotRandom(new Random(seed)); }
+                case "2" -> { return new BotSmart(new Random(seed + 1)); }
+                case "3" -> { return new BotCheckerBoard(new Random(seed + 2)); }
+                default -> System.out.print("Неверный выбор. Введите 1, 2 или 3: ");
+            }
+        }
+    }
+
+    /**
+     * Предлагает загрузить сохранённую партию до расстановки.
+     *
+     * @return true, если загрузка успешна
+     */
+    private boolean tryLoadAtStart() {
+        System.out.print("Загрузить сохранённую игру? Введите путь к JSON (или Enter для новой партии): ");
+        String pathStr = readLine();
+        if (pathStr == null) {
+            System.out.println("Игра завершена.");
+            System.exit(0);
+        }
+        pathStr = pathStr.trim();
+        if (pathStr.isEmpty()) {
+            return false;
+        }
+        try {
+            GameSnapshot snapshot = GameSnapshot.load(Path.of(pathStr));
+            applySnapshot(snapshot);
+            System.out.println("✓ Игра загружена из " + pathStr);
+            System.out.println("  Раунд: " + round + ", ход: " + current.name());
+            return true;
+        } catch (IOException e) {
+            System.out.println("✗ Ошибка загрузки: " + e.getMessage());
+            System.out.println("  Начинаем новую партию.");
+            return false;
+        }
+    }
+
+    /**
+     * Применяет снимок состояния к текущей игре.
+     *
+     * <p>Именно этот метод обеспечивает выполнение требования
+     * <b>«повтор партии из журнала даёт ту же позицию»</b>: после загрузки
+     * оба {@link Board}, оба {@link Knowledge}, оба {@link Fleet} (с hitCells
+     * кораблей и взорванными/выданными минами), номер раунда и очередь хода
+     * восстанавливаются побитово идентичными моменту сохранения. Поэтому
+     * продолжение партии из загруженного состояния даёт ту же позицию, что
+     * и непрерывная партия.
+     *
+     * @param snapshot снимок состояния
+     */
+    private void applySnapshot(GameSnapshot snapshot) {
+        Player[] players = snapshot.toPlayers();
+        this.human = players[0];
+        this.bot = players[1];
+        this.humanBoard = human.board();
+        this.humanFleet = human.fleet();
+        this.round = snapshot.getRound();
+        this.current = snapshot.getCurrentPlayer().equals(human.name()) ? human : bot;
+        this.opponent = current == human ? bot : human;
+    }
+
+    private String readLine() {
+        try {
+            String line = scanner.nextLine();
+            if (line == null) {
+                System.out.println("\nПолучен сигнал конца ввода (EOF). Игра завершена.");
+                System.exit(0);
+            }
+            return line;
+        } catch (NoSuchElementException | IllegalStateException e) {
+            System.out.println("\nОшибка чтения ввода. Игра завершена.");
+            System.exit(0);
+            return null;
+        }
+    }
+
+    // ==================== РАССТАНОВКА ФЛОТА ====================
+
+    private void setupHumanFleet() {
+        System.out.println("══════════════════════════════════════════════════");
+        System.out.println("         РАССТАНОВКА ФЛОТА");
+        System.out.println("══════════════════════════════════════════════════");
         System.out.println();
         System.out.println("Правила расстановки:");
         System.out.println("  • Корабли не могут касаться друг друга (включая диагонали)");
@@ -69,57 +209,9 @@ public final class ConsoleGame {
         System.out.println("  • Для выхода введите 'exit'");
         System.out.println();
 
-        setupHumanFleet(random);
-
-        this.human = new Player("Игрок", humanFleet, humanBoard, new Knowledge());
-
-        System.out.println();
-        System.out.println("══════════════════════════════════════════════════");
-        System.out.println("         НАЧАЛО ИГРЫ");
-        System.out.println("══════════════════════════════════════════════════");
-        System.out.println();
-        System.out.println("Легенда своего поля:");
-        System.out.println("  ■ — корабль, S — подлодка, T — тральщик, * — мина");
-        System.out.println("  X — подбит, # — потоплен, O — промах противника");
-        System.out.println();
-        System.out.println("Легенда поля противника:");
-        System.out.println("  . — не обстреляно, O — промах, X — попадание, # — потоплен");
-        System.out.println("  * — известная мина (выдана через тральщик), ! — мина взорвалась");
-        System.out.println();
-    }
-
-    /**
-     * Безопасно читает строку ввода, обрабатывая EOF и исключения.
-     *
-     * @return введённая строка или null при EOF
-     */
-    private String readLine() {
-        try {
-            String line = scanner.nextLine();
-            if (line == null) {
-                System.out.println("\nПолучен сигнал конца ввода (EOF). Игра завершена.");
-                System.exit(0);
-            }
-            return line;
-        } catch (NoSuchElementException e) {
-            System.out.println("\nПолучен сигнал конца ввода (EOF). Игра завершена.");
-            System.exit(0);
-            return null;
-        } catch (IllegalStateException e) {
-            System.out.println("\nОшибка чтения ввода. Игра завершена.");
-            System.exit(0);
-            return null;
-        }
-    }
-
-    /**
-     * Ручная расстановка флота игрока.
-     */
-    private void setupHumanFleet(Random random) {
         List<Ship> ships = new ArrayList<>();
         List<Mine> mines = new ArrayList<>();
 
-        // Размещаем корабли по типам (от больших к маленьким)
         List<ShipType> types = new ArrayList<>(List.of(ShipType.values()));
         types.sort(Comparator.comparingInt(ShipType::getSize).reversed());
 
@@ -129,7 +221,6 @@ public final class ConsoleGame {
             }
         }
 
-        // Размещаем мины
         System.out.println();
         System.out.println("Разместите " + MINE_COUNT + " мин(ы):");
         for (int i = 0; i < MINE_COUNT; i++) {
@@ -140,26 +231,22 @@ public final class ConsoleGame {
         humanBoard = new Board(humanFleet);
     }
 
-    /**
-     * Интерактивное размещение одного корабля.
-     */
     private void placeShipInteractive(ShipType type, int index, List<Ship> existing) {
         String ordinal = switch (type) {
-            case BATTLESHIP -> "";
-            case CRUISER -> " №" + (index + 1);
-            case DESTROYER -> " №" + (index + 1);
-            case BOAT -> " №" + (index + 1);
-            case SUBMARINE -> " №" + (index + 1);
-            case MINESWEEPER -> "";
+            case BATTLESHIP, MINESWEEPER -> "";
+            default -> " №" + (index + 1);
         };
 
         System.out.println();
-        BoardRenderer.printBoard(new Board(new Fleet(existing, List.of())),
+        BoardRenderer.printBoard(
+                new Board(new Fleet(existing, List.of())),
                 new Fleet(existing, List.of()),
                 "Разместите " + type.getName() + ordinal + " (" + type.getSize() + " клетк" +
-                        (type.getSize() == 1 ? "у" : type.getSize() < 5 ? "и" : "и") + "):");
+                        (type.getSize() == 1 ? "у" : "и") + "):"
+        );
 
-        while (true) {
+        boolean placed = false;
+        while (!placed) {
             if (type.getSize() == 1) {
                 System.out.print("Введите координату (например, А5): ");
             } else {
@@ -167,79 +254,16 @@ public final class ConsoleGame {
             }
 
             String input = readLine();
-            if (input == null) {
-                System.out.println("Игра завершена.");
-                System.exit(0);
-            }
+            if (input == null) { System.out.println("Игра завершена."); System.exit(0); }
             input = input.trim().toUpperCase();
+            if (input.equals("EXIT")) { System.out.println("Игра завершена."); System.exit(0); }
 
-            if (input.equals("EXIT")) {
-                System.out.println("Игра завершена.");
-                System.exit(0);
-            }
+            boolean vertical = input.endsWith("В");
+            Coordinate coord = parsePlacementInput(input, type.getSize());
+            if (coord == null) continue;
 
-            Coordinate coord;
-            boolean horizontal = true;
-
-            if (type.getSize() == 1) {
-                coord = parseCoordinateSimple(input);
-                if (coord == null) {
-                    System.out.println("Неверный формат. Используйте 'А5' (А-К, 1-10).");
-                    continue;
-                }
-            } else {
-                if (input.length() < 3) {
-                    System.out.println("Неверный формат. Используйте 'А1 Г' или 'А1 В'.");
-                    continue;
-                }
-
-                char colChar = input.charAt(0);
-                int col = BoardRenderer.letterToCol(colChar);
-                if (col == -1) {
-                    System.out.println("Неверная буква столбца. Используйте А, Б, В, Г, Д, Е, Ж, З, И или К.");
-                    continue;
-                }
-
-                char dirChar = input.charAt(input.length() - 1);
-                if (dirChar == 'Г') {
-                    horizontal = true;
-                } else if (dirChar == 'В') {
-                    horizontal = false;
-                } else {
-                    System.out.println("Неверное направление. Используйте Г (горизонтально) или В (вертикально).");
-                    continue;
-                }
-
-                String rowStr = input.substring(1, input.length() - 2).trim();
-                int row;
-                try {
-                    row = Integer.parseInt(rowStr) - 1;
-                } catch (NumberFormatException e) {
-                    System.out.println("Неверный номер строки. Используйте число от 1 до 10.");
-                    continue;
-                }
-
-                if (row < 0 || row >= Coordinate.BOARD_SIZE) {
-                    System.out.println("Номер строки должен быть от 1 до 10.");
-                    continue;
-                }
-
-                coord = new Coordinate(row, col);
-            }
-
-            List<Coordinate> cells = new ArrayList<>();
-            boolean valid = true;
-            for (int i = 0; i < type.getSize(); i++) {
-                int r = horizontal ? coord.row() : coord.row() + i;
-                int c = horizontal ? coord.col() + i : coord.col();
-                if (r >= Coordinate.BOARD_SIZE || c >= Coordinate.BOARD_SIZE) {
-                    valid = false;
-                    break;
-                }
-                cells.add(new Coordinate(r, c));
-            }
-
-            if (!valid) {
+            List<Coordinate> cells = buildShipCells(coord, type.getSize(), vertical);
+            if (cells == null) {
                 System.out.println("Корабль выходит за пределы поля.");
                 continue;
             }
@@ -253,67 +277,52 @@ public final class ConsoleGame {
             existing.add(ship);
             System.out.println("✓ " + type.getName() + " размещён на " +
                     BoardRenderer.formatCoordinate(cells.get(0)) +
-                    (type.getSize() > 1 ? (horizontal ? " горизонтально" : " вертикально") : ""));
-            break;
+                    (type.getSize() > 1 ? (vertical ? " вертикально" : " горизонтально") : ""));
+            placed = true;
         }
     }
 
-    /**
-     * Интерактивное размещение одной мины.
-     */
     private void placeMineInteractive(int index, List<Ship> ships, List<Mine> mines) {
         System.out.println();
-        BoardRenderer.printBoard(new Board(new Fleet(ships, mines)),
+        BoardRenderer.printBoard(
+                new Board(new Fleet(ships, mines)),
                 new Fleet(ships, mines),
-                "Разместите мину №" + (index + 1) + ":");
+                "Разместите мину №" + (index + 1) + ":"
+        );
 
-        while (true) {
+        boolean placed = false;
+        while (!placed) {
             System.out.print("Введите координату мины (например, А5): ");
             String input = readLine();
-            if (input == null) {
-                System.out.println("Игра завершена.");
-                System.exit(0);
-            }
+            if (input == null) { System.out.println("Игра завершена."); System.exit(0); }
             input = input.trim().toUpperCase();
-
-            if (input.equals("EXIT")) {
-                System.out.println("Игра завершена.");
-                System.exit(0);
-            }
+            if (input.equals("EXIT")) { System.out.println("Игра завершена."); System.exit(0); }
 
             Coordinate coord = parseCoordinateSimple(input);
             if (coord == null) {
                 System.out.println("Неверный формат. Используйте 'А5' (А-К, 1-10).");
                 continue;
             }
-
-            boolean occupied = ships.stream().anyMatch(ship -> ship.contains(coord));
-            if (occupied) {
+            if (ships.stream().anyMatch(ship -> ship.contains(coord))) {
                 System.out.println("Здесь уже стоит корабль.");
                 continue;
             }
-
-            boolean alreadyMine = mines.stream().anyMatch(m -> m.getCoord().equals(coord));
-            if (alreadyMine) {
+            if (mines.stream().anyMatch(m -> m.getCoord().equals(coord))) {
                 System.out.println("Здесь уже есть мина.");
                 continue;
             }
 
             mines.add(new Mine(coord));
-            System.out.println("Мина размещена на " + BoardRenderer.formatCoordinate(coord));
-            break;
+            System.out.println("✓ Мина размещена на " + BoardRenderer.formatCoordinate(coord));
+            placed = true;
         }
     }
 
-    /**
-     * Запускает игровой цикл.
-     */
-    public void play() {
-        int round = 0;
-        Player current = human;
-        Player opponent = bot;
+    // ==================== ИГРОВОЙ ЦИКЛ ====================
 
-        while (true) {
+    public void play() {
+        boolean gameRunning = true;
+        while (gameRunning) {
             round++;
             System.out.println();
             BoardRenderer.printTwoBoards(
@@ -324,103 +333,72 @@ public final class ConsoleGame {
             printStatistics();
             System.out.println("=== Раунд " + round + " (" + current.name() + ") ===");
 
-            // Ход текущего игрока — стреляет, пока попадает
             boolean keepShooting = true;
             while (keepShooting) {
                 int state;
                 if (current == human) {
-                    System.out.print("Ваш ход (например А5): ");
+                    System.out.print("Ваш ход (например А5, или save/load/exit): ");
                     state = humanTurn();
-                    if (state == 0) {
-                        // Неверный ввод — бот НЕ стреляет, игрок вводит снова
-                        continue;
-                    }
+                    if (state == 0) continue;
                 } else {
                     System.out.println("Ход бота...");
                     state = botTurnStep();
                 }
 
-                // Проверяем победу
                 String winner = gameService.checkWinner(human, bot);
                 if (winner != null) {
                     finish(winner);
-                    return;
+                    gameRunning = false;
+                    break;
                 }
 
-                // Если промах — передаём ход
                 if (state == 1) {
                     keepShooting = false;
                     Player temp = current;
                     current = opponent;
                     opponent = temp;
                 }
-                // state == 2 — попадание, продолжаем серию
             }
         }
     }
 
-    /**
-     * Ход игрока.
-     *
-     * @return 0 — неверный ввод (повторить), 1 — промах, 2 — попадание
-     */
     private int humanTurn() {
         String input = readLine();
-        if (input == null) {
-            System.out.println("Игра завершена.");
-            System.exit(0);
-        }
-        input = input.trim().toUpperCase();
+        if (input == null) { System.out.println("Игра завершена."); System.exit(0); }
+        input = input.trim();
 
-        if (input.equals("EXIT")) {
-            System.out.println("Игра завершена.");
-            System.exit(0);
-        }
+        if (input.equalsIgnoreCase("exit")) { System.out.println("Игра завершена."); System.exit(0); }
+        if (input.equalsIgnoreCase("save")) { handleSave(); return 0; }
+        if (input.equalsIgnoreCase("load")) { handleLoad(); return 0; }
 
-        Coordinate coord = parseCoordinateSimple(input);
+        Coordinate coord = parseCoordinateSimple(input.toUpperCase());
         if (coord == null) {
-            System.out.println("Ваш ход некорректен. Введите координату вида А5 (буква А-К + число 1-10).");
+            System.out.println("⚠ Ход некорректен! Введите координату вида А5 (буква А-К + число 1-10).");
             return 0;
         }
-
         if (human.knowledge().isShot(coord)) {
-            System.out.println("Вы уже стреляли в " + BoardRenderer.formatCoordinate(coord)
-                    + ". Выберите другую клетку.");
+            System.out.println("⚠ Вы уже стреляли в " + BoardRenderer.formatCoordinate(coord) + ".");
             return 0;
         }
 
         List<GameEvent> events = gameService.applyShot(human, bot, coord);
-        for (GameEvent e : events) {
-            System.out.println("  " + e.describe());
-        }
+        for (GameEvent e : events) System.out.println("  " + e.describe());
         return isHit(events) ? 2 : 1;
     }
 
-    /**
-     * Ход бота.
-     *
-     * @return 1 — промах, 2 — попадание
-     */
     private int botTurnStep() {
         Coordinate shot = botPlayer.chooseShot(bot.knowledge());
         List<GameEvent> events = gameService.applyShot(bot, human, shot);
-        for (GameEvent e : events) {
-            System.out.println("  " + e.describe());
-        }
+        for (GameEvent e : events) System.out.println("  " + e.describe());
         return isHit(events) ? 2 : 1;
     }
 
-    /**
-     * Проверяет, было ли в списке событий хотя бы одно попадание.
-     */
     private boolean isHit(List<GameEvent> events) {
         for (GameEvent e : events) {
             if (e instanceof ShotEvent shotEvent) {
                 ShotResult r = shotEvent.shotResult();
-                if (r == ShotResult.HIT || r == ShotResult.SUNK
-                        || r == ShotResult.SUBMARINE_HIT
-                        || r == ShotResult.MINESWEEPER_HIT
-                        || r == ShotResult.MINE_HIT) {
+                if (r == ShotResult.HIT || r == ShotResult.SUNK || r == ShotResult.SUBMARINE_HIT
+                        || r == ShotResult.MINESWEEPER_HIT || r == ShotResult.MINE_HIT) {
                     return true;
                 }
             }
@@ -428,9 +406,41 @@ public final class ConsoleGame {
         return false;
     }
 
-    /**
-     * Выводит текущую статистику игры.
-     */
+    // ==================== SAVE / LOAD ====================
+
+    private void handleSave() {
+        System.out.print("Путь для сохранения (например, save.json): ");
+        String pathStr = readLine();
+        if (pathStr == null) return;
+        pathStr = pathStr.trim();
+        if (pathStr.isEmpty()) { System.out.println("Путь не указан."); return; }
+        try {
+            GameSnapshot snapshot = GameSnapshot.fromGame(seed, round, current.name(), human, bot);
+            snapshot.save(Path.of(pathStr));
+            System.out.println("✓ Игра сохранена в " + pathStr);
+        } catch (IOException e) {
+            System.out.println("✗ Ошибка сохранения: " + e.getMessage());
+        }
+    }
+
+    private void handleLoad() {
+        System.out.print("Путь для загрузки (например, save.json): ");
+        String pathStr = readLine();
+        if (pathStr == null) return;
+        pathStr = pathStr.trim();
+        if (pathStr.isEmpty()) { System.out.println("Путь не указан."); return; }
+        try {
+            GameSnapshot snapshot = GameSnapshot.load(Path.of(pathStr));
+            applySnapshot(snapshot);
+            System.out.println("✓ Игра загружена из " + pathStr);
+            System.out.println("  Раунд: " + round + ", ход: " + current.name());
+        } catch (IOException e) {
+            System.out.println("✗ Ошибка загрузки: " + e.getMessage());
+        }
+    }
+
+    // ==================== ВСПОМОГАТЕЛЬНЫЕ ====================
+
     private void printStatistics() {
         System.out.println("────────────────────────────────────────");
         System.out.println("У вас осталось кораблей: " + human.fleet().getAliveShipsCount()
@@ -442,9 +452,6 @@ public final class ConsoleGame {
         System.out.println("────────────────────────────────────────");
     }
 
-    /**
-     * Завершает игру и выводит финальные результаты.
-     */
     private void finish(String winner) {
         System.out.println();
         BoardRenderer.printTwoBoards(
@@ -455,31 +462,64 @@ public final class ConsoleGame {
         printStatistics();
         System.out.println("══════════════════════════════════════════════════");
         System.out.println(winner.equals(human.name())
-                ? "ПОБЕДА! Вы потопили все корабли бота!"
-                : "ПОРАЖЕНИЕ! Бот потопил все ваши корабли.");
+                ? "🏆 ПОБЕДА! Вы потопили все корабли бота!"
+                : "💀 ПОРАЖЕНИЕ! Бот потопил все ваши корабли.");
+        System.out.println("Всего раундов: " + round);
         System.out.println("══════════════════════════════════════════════════");
     }
 
-    /**
-     * Парсит простую координату (формат "А5").
-     */
     private Coordinate parseCoordinateSimple(String input) {
-        if (input.length() < 2) return null;
-
+        if (input == null || input.length() < 2) return null;
         char colChar = input.charAt(0);
-        String rowStr = input.substring(1);
-
         int col = BoardRenderer.letterToCol(colChar);
         if (col == -1) return null;
-
-        int row;
         try {
-            row = Integer.parseInt(rowStr) - 1;
+            int row = Integer.parseInt(input.substring(1)) - 1;
+            if (row < 0 || row >= Coordinate.BOARD_SIZE) return null;
+            return new Coordinate(row, col);
         } catch (NumberFormatException e) {
             return null;
         }
+    }
 
-        if (row < 0 || row >= Coordinate.BOARD_SIZE) return null;
-        return new Coordinate(row, col);
+    private Coordinate parsePlacementInput(String input, int shipSize) {
+        if (shipSize == 1) return parseCoordinateSimple(input);
+        if (input.length() < 3) {
+            System.out.println("Неверный формат. Используйте 'А1 Г' или 'А1 В'.");
+            return null;
+        }
+        char colChar = input.charAt(0);
+        int col = BoardRenderer.letterToCol(colChar);
+        if (col == -1) {
+            System.out.println("Неверная буква столбца. Используйте А, Б, В, Г, Д, Е, Ж, З, И или К.");
+            return null;
+        }
+        char dirChar = input.charAt(input.length() - 1);
+        if (dirChar != 'Г' && dirChar != 'В') {
+            System.out.println("Неверное направление. Используйте Г (горизонтально) или В (вертикально).");
+            return null;
+        }
+        try {
+            int row = Integer.parseInt(input.substring(1, input.length() - 2).trim()) - 1;
+            if (row < 0 || row >= Coordinate.BOARD_SIZE) {
+                System.out.println("Номер строки должен быть от 1 до 10.");
+                return null;
+            }
+            return new Coordinate(row, col);
+        } catch (NumberFormatException e) {
+            System.out.println("Неверный номер строки. Используйте число от 1 до 10.");
+            return null;
+        }
+    }
+
+    private List<Coordinate> buildShipCells(Coordinate start, int size, boolean vertical) {
+        List<Coordinate> cells = new ArrayList<>();
+        for (int i = 0; i < size; i++) {
+            int r = vertical ? start.row() + i : start.row();
+            int c = vertical ? start.col() : start.col() + i;
+            if (r >= Coordinate.BOARD_SIZE || c >= Coordinate.BOARD_SIZE) return null;
+            cells.add(new Coordinate(r, c));
+        }
+        return cells;
     }
 }
