@@ -14,10 +14,6 @@ import com.university.battleship.model.Coordinate;
  */
 public record ShotEvent(String playerName, Coordinate coord, ShotResult shotResult)
         implements GameEvent{
-    @Override
-    public String getPlayerName() {
-        return playerName;
-    }
 
     @Override
     public String describe(){

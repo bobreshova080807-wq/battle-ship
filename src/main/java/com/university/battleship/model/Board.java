@@ -25,14 +25,12 @@ public final class Board {
         this.fleet = fleet;
         this.cells = new HashMap<>();
 
-        // Инициализируем поле водой
         for (int r = 0; r < Coordinate.BOARD_SIZE; r++){
             for (int c = 0; c < Coordinate.BOARD_SIZE; c++){
                 cells.put(new Coordinate(r, c), CellState.WATER);
             }
         }
 
-        // Размещаем корабли
         for (Ship ship : fleet.getShips()){
             CellState state = switch (ship.getType()){
                 case SUBMARINE -> CellState.SUBMARINE;
@@ -44,7 +42,6 @@ public final class Board {
             }
         }
 
-        // Размещаем мины
         for (Mine mine : fleet.getMines()){
             cells.put(mine.getCoord(), CellState.MINE);
         }

@@ -46,7 +46,6 @@ class FleetTest {
         Ship ship2 = new Ship(ShipType.SUBMARINE, List.of(new Coordinate(1, 1)));
 
         ship1.hit(new Coordinate(0, 0));
-        // ship2 не потоплен
 
         Fleet fleet = new Fleet(List.of(ship1, ship2), List.of());
         assertFalse(fleet.allShipsSunk());

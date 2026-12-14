@@ -64,7 +64,7 @@ class KnowledgeTest {
         k.update(new Coordinate(0, 0), CellState.MISS);
         k.update(new Coordinate(1, 1), CellState.HIT);
         k.update(new Coordinate(2, 2), CellState.SUNK);
-        k.update(new Coordinate(3, 3), CellState.WATER); // не считается
+        k.update(new Coordinate(3, 3), CellState.WATER);
 
         assertEquals(3, k.getShotCells());
     }

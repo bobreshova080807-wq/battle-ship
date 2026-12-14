@@ -15,11 +15,6 @@ public record SubmarineCounterShotEvent(
 ) implements GameEvent {
 
     @Override
-    public String getPlayerName() {
-        return submarineOwnerName;
-    }
-
-    @Override
     public String describe() {
         return "Подлодка игрока " + submarineOwnerName + " стреляет в " + coord
                 + " поля " + targetName + " — " + switch (result) {

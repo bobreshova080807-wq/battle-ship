@@ -16,7 +16,6 @@ class StrategyTest {
         RandomStrategy strategy = new RandomStrategy(new Random(42));
         Knowledge knowledge = new Knowledge();
 
-        // Обстреляем половину поля
         for (int r = 0; r < 5; r++) {
             for (int c = 0; c < 10; c++) {
                 knowledge.update(new Coordinate(r, c), CellState.MISS);
@@ -32,7 +31,6 @@ class StrategyTest {
         RandomStrategy strategy = new RandomStrategy(new Random(42));
         Knowledge knowledge = new Knowledge();
 
-        // Обстреляем всё поле
         for (int r = 0; r < 10; r++) {
             for (int c = 0; c < 10; c++) {
                 knowledge.update(new Coordinate(r, c), CellState.MISS);
@@ -47,11 +45,9 @@ class StrategyTest {
         SmartStrategy strategy = new SmartStrategy(new Random(42));
         Knowledge knowledge = new Knowledge();
 
-        // Помечаем клетку как HIT
         knowledge.update(new Coordinate(5, 5), CellState.HIT);
 
         Coordinate shot = strategy.chooseShot(knowledge);
-        // Выстрел должен быть рядом с (5,5)
         assertTrue(Math.abs(shot.row() - 5) + Math.abs(shot.col() - 5) == 1);
     }
 

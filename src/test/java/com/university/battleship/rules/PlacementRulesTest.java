@@ -27,7 +27,6 @@ class PlacementRulesTest {
                 new Coordinate(0, 0), new Coordinate(0, 1),
                 new Coordinate(0, 2), new Coordinate(0, 3)
         ));
-        // Корабль рядом по диагонали
         Ship newShip = new Ship(ShipType.SUBMARINE, List.of(new Coordinate(1, 1)));
 
         assertTrue(PlacementRules.canPlace(newShip, List.of(existing)));
@@ -50,7 +49,6 @@ class PlacementRulesTest {
                 new Coordinate(0, 0), new Coordinate(0, 1),
                 new Coordinate(0, 2), new Coordinate(0, 3)
         ));
-        // Подлодка касается существующего корабля — должно быть разрешено
         Ship submarine = new Ship(ShipType.SUBMARINE, List.of(new Coordinate(1, 0)));
 
         assertTrue(PlacementRules.canPlace(submarine, List.of(existing)));

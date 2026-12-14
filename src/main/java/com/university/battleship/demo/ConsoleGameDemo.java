@@ -16,7 +16,6 @@ public final class ConsoleGameDemo {
         System.out.println("**** МОРСКОЙ БОЙ (КОНСОЛЬНАЯ ВЕРСИЯ) ****");
         System.out.println();
 
-        // Один генератор на всю игру — для воспроизводимости
         Random random = new Random(42);
 
         ConsoleGame game = new ConsoleGame(random);

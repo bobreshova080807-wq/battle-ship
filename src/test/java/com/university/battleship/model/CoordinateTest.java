@@ -97,7 +97,6 @@ class CoordinateTest {
         Coordinate corner = new Coordinate(0, 0);
         List<Coordinate> area = corner.inRadius(1);
 
-        // Должно быть 4 клетки: (0,0), (0,1), (1,0), (1,1)
         assertEquals(4, area.size());
         assertTrue(area.contains(new Coordinate(0, 0)));
         assertTrue(area.contains(new Coordinate(0, 1)));

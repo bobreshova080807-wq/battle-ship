@@ -64,7 +64,11 @@ public final class Knowledge {
     }
 
     /**
-     * Возвращает true, если клетка уже была обстреляна.
+     * Проверяет, была ли обстреляна клетка.
+     *
+     * <p>Клетка считается обстрелянной, если её состояние MISS, HIT, SUNK
+     * или MINE_EXPLODED. KNOWN_MINE и KNOWN_SHIP не считаются обстрелянными,
+     * так как в эти клетки можно стрелять.
      *
      * @param coord координата клетки
      * @return true, если клетка уже обстреляна
@@ -72,8 +76,7 @@ public final class Knowledge {
     public boolean isShot(Coordinate coord) {
         CellState state = getState(coord);
         return state == CellState.MISS || state == CellState.HIT
-                || state == CellState.SUNK || state == CellState.MINE_EXPLODED
-                || state == CellState.KNOWN_MINE;
+                || state == CellState.SUNK || state == CellState.MINE_EXPLODED;
     }
 
 }

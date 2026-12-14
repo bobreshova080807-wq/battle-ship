@@ -66,7 +66,6 @@ class ShipTest {
         submarine.hit(new Coordinate(5, 5));
         assertTrue(submarine.isSunk());
 
-        // Повторный hit не должен ломать состояние
         submarine.hit(new Coordinate(5, 5));
         assertTrue(submarine.isSunk());
         assertEquals(0, submarine.getHealth());

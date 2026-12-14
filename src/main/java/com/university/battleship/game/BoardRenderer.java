@@ -56,7 +56,6 @@ public final class BoardRenderer {
         System.out.println(padRight(title1, 50) + title2);
         System.out.println();
 
-        // Шапка — 4 пробела (совпадает с "   ┌")
         System.out.print("    ");
         for (char c : COLS) System.out.print(" " + c + "  ");
         System.out.print(" ".repeat(gap));
@@ -64,7 +63,6 @@ public final class BoardRenderer {
         for (char c : COLS) System.out.print(" " + c + "  ");
         System.out.println();
 
-        // Верхняя граница
         System.out.print("   ┌");
         for (int i = 0; i < 9; i++) System.out.print("───┬");
         System.out.print("───┐");
@@ -75,7 +73,6 @@ public final class BoardRenderer {
         System.out.println();
 
         for (int r = 0; r < Coordinate.BOARD_SIZE; r++) {
-            // Номер строки + клетки первого поля
             System.out.printf(" %2d│", r + 1);
             for (int c = 0; c < Coordinate.BOARD_SIZE; c++) {
                 Coordinate coord = new Coordinate(r, c);
@@ -83,10 +80,8 @@ public final class BoardRenderer {
                 System.out.print(" " + symbol + " │");
             }
 
-            // Разделитель
             System.out.print(" ".repeat(gap));
 
-            // Второе поле
             System.out.printf(" %2d│", r + 1);
             for (int c = 0; c < Coordinate.BOARD_SIZE; c++) {
                 Coordinate coord = new Coordinate(r, c);
@@ -95,7 +90,6 @@ public final class BoardRenderer {
             }
             System.out.println();
 
-            // Разделитель между строками
             if (r < Coordinate.BOARD_SIZE - 1) {
                 System.out.print("   ├");
                 for (int i = 0; i < 9; i++) System.out.print("───┼");
@@ -108,7 +102,6 @@ public final class BoardRenderer {
             }
         }
 
-        // Нижняя граница
         System.out.print("   └");
         for (int i = 0; i < 9; i++) System.out.print("───┴");
         System.out.print("───┘");
@@ -126,12 +119,10 @@ public final class BoardRenderer {
         System.out.println(title);
         System.out.println();
 
-        // Шапка — 4 пробела
         System.out.print("    ");
         for (char c : COLS) System.out.print(" " + c + "  ");
         System.out.println();
 
-        // Верхняя граница
         System.out.print("   ┌");
         for (int i = 0; i < 9; i++) System.out.print("───┬");
         System.out.print("───┐");
@@ -154,7 +145,6 @@ public final class BoardRenderer {
             }
         }
 
-        // Нижняя граница
         System.out.print("   └");
         for (int i = 0; i < 9; i++) System.out.print("───┴");
         System.out.print("───┘");
@@ -163,6 +153,11 @@ public final class BoardRenderer {
 
     /**
      * Возвращает символ клетки для своего поля игрока.
+     *
+     * @param board физическое поле игрока
+     * @param fleet флот игрока
+     * @param coord координата клетки
+     * @return символ для отображения
      */
     private static String getHumanCellSymbol(Board board, Fleet fleet, Coordinate coord) {
         CellState state = board.getState(coord);
@@ -171,7 +166,15 @@ public final class BoardRenderer {
 
         return switch (state) {
             case HIT -> "X";
-            case SUNK -> "#";
+            case SUNK -> {
+                if (ship != null && ship.isMinesweeper()) {
+                    yield "⊥";
+                }
+                if (ship != null && ship.isSubmarine()) {
+                    yield "●";
+                }
+                yield "#";
+            }
             case MISS -> "O";
             case MINE_EXPLODED -> "!";
             case CLEARED -> "C";
@@ -179,7 +182,7 @@ public final class BoardRenderer {
                 if (ship != null) {
                     if (ship.isSubmarine()) yield "S";
                     if (ship.isMinesweeper()) yield "T";
-                    yield "■";
+                    yield "S";
                 }
                 if (mine != null) yield "*";
                 yield ".";
@@ -189,17 +192,22 @@ public final class BoardRenderer {
 
     /**
      * Возвращает символ клетки для поля противника (из знаний игрока).
+     *
+     * @param knowledge знания игрока о поле противника
+     * @param coord координата клетки
+     * @return символ для отображения
      */
     private static String getBotCellSymbol(Knowledge knowledge, Coordinate coord) {
         CellState state = knowledge.getState(coord);
 
         return switch (state) {
             case WATER -> ".";
-            case MISS -> "O";
+            case MISS -> "o";
             case HIT -> "X";
             case SUNK -> "#";
             case MINE_EXPLODED -> "!";
             case KNOWN_MINE -> "*";
+            case KNOWN_SHIP -> "S";
             default -> ".";
         };
     }

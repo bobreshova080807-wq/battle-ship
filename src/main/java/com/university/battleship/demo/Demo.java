@@ -83,7 +83,6 @@ public class Demo {
 
             allShots++;
 
-            // Проверяем попадание и меняем игрока (если промах)
             boolean hit = events.stream()
                     .filter(e -> e instanceof ShotEvent)
                     .map(e -> (ShotEvent) e)
@@ -100,7 +99,6 @@ public class Demo {
                 opponentStrategy = tempStrategy;
             }
 
-            // Проверяем победителя
             String winner = gameService.checkWinner(current, opponent);
             System.out.println("ПОБЕДИТЕЛЬ: " + winner);
             System.out.println("Всего было ходов: " + turn);
@@ -115,7 +113,6 @@ public class Demo {
         Fleet demoFleet = new Fleet(List.of(submarine, boat), List.of());
         Player demoPlayer = new Player("Подводник", demoFleet, new Board(demoFleet), new Knowledge());
 
-// У охотника корабль в клетке (5, 5) — туда подлодка и выстрелит
         Ship hunterShip = new Ship(ShipType.BOAT, List.of(new Coordinate(5, 5)));
         Fleet hunterFleet = new Fleet(List.of(hunterShip), List.of());
         Player hunter = new Player("Охотник", hunterFleet, new Board(hunterFleet), new Knowledge());

@@ -35,14 +35,12 @@ public final class PlacementRules {
             }
 
             if (ship.getType().isSubmarine()) {
-                // Подлодка: только проверка пересечения (не касания)
                 for (Ship existing : existingShips) {
                     if (existing.getCells().contains(cell)) {
                         return false;
                     }
                 }
             } else {
-                // Обычные корабли и тральщики: проверка пересечения и касания
                 for (Ship existing : existingShips) {
                     for (Coordinate existingCell : existing.getCells()) {
                         if (isTouching(cell, existingCell)) {

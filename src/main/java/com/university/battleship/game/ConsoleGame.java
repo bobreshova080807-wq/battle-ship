@@ -53,13 +53,11 @@ public final class ConsoleGame {
 
         printIntro();
 
-        // Выбор бота
         this.botPlayer = chooseBot();
         System.out.println();
         System.out.println("Противник: " + botPlayer.getBotName() + " — " + botPlayer.getDescription());
         System.out.println();
 
-        // Загрузка до расстановки ИЛИ ручная расстановка
         if (!tryLoadAtStart()) {
             setupHumanFleet();
             this.human = new Player("Игрок", humanFleet, humanBoard, new Knowledge());
@@ -76,24 +74,24 @@ public final class ConsoleGame {
     }
 
     private void printIntro() {
-        System.out.println("══════════════════════════════════════════════════");
-        System.out.println("         МОРСКОЙ БОЙ");
-        System.out.println("══════════════════════════════════════════════════");
+        System.out.println("    МОРСКОЙ БОЙ");
         System.out.println();
     }
 
     private void printLegend() {
-        System.out.println("══════════════════════════════════════════════════");
-        System.out.println("         НАЧАЛО ИГРЫ");
-        System.out.println("══════════════════════════════════════════════════");
+        System.out.println("    НАЧАЛО ИГРЫ");
         System.out.println();
         System.out.println("Легенда своего поля:");
         System.out.println("  S — корабль/подлодка, T — тральщик, * — мина");
-        System.out.println("  X — подбит, # — потоплен, O — промах противника, ! — мина взорвалась");
+        System.out.println("  X — подбит, # — потоплен, O — промах противника");
+        System.out.println("  ⊥ — потоплен тральщик, ● — потоплена подлодка");
+        System.out.println("  ! — сработавшая мина");
         System.out.println();
         System.out.println("Легенда поля противника:");
-        System.out.println("  . — не обстреляно, o — промах, X — попадание, # — потоплен");
-        System.out.println("  * — известная мина, ! — мина взорвалась");
+        System.out.println("  . — не обстреляно, o — промах, X — попадание");
+        System.out.println("  # — потоплен, ! — сработавшая мина");
+        System.out.println("  * — известная мина (выдана тральщиком)");
+        System.out.println("  S — известная клетка корабля (выдана миной)");
         System.out.println();
         System.out.println("Команды во время хода: save, load, exit");
         System.out.println();
@@ -193,12 +191,9 @@ public final class ConsoleGame {
         }
     }
 
-    // ==================== РАССТАНОВКА ФЛОТА ====================
 
     private void setupHumanFleet() {
-        System.out.println("══════════════════════════════════════════════════");
         System.out.println("         РАССТАНОВКА ФЛОТА");
-        System.out.println("══════════════════════════════════════════════════");
         System.out.println();
         System.out.println("Правила расстановки:");
         System.out.println("  • Корабли не могут касаться друг друга (включая диагонали)");
@@ -318,7 +313,6 @@ public final class ConsoleGame {
         }
     }
 
-    // ==================== ИГРОВОЙ ЦИКЛ ====================
 
     public void play() {
         boolean gameRunning = true;
@@ -373,11 +367,11 @@ public final class ConsoleGame {
 
         Coordinate coord = parseCoordinateSimple(input.toUpperCase());
         if (coord == null) {
-            System.out.println("⚠ Ход некорректен! Введите координату вида А5 (буква А-К + число 1-10).");
+            System.out.println("Ход некорректен! Введите координату вида А5 (буква А-К + число 1-10).");
             return 0;
         }
         if (human.knowledge().isShot(coord)) {
-            System.out.println("⚠ Вы уже стреляли в " + BoardRenderer.formatCoordinate(coord) + ".");
+            System.out.println("Вы уже стреляли в " + BoardRenderer.formatCoordinate(coord) + ".");
             return 0;
         }
 
@@ -406,7 +400,6 @@ public final class ConsoleGame {
         return false;
     }
 
-    // ==================== SAVE / LOAD ====================
 
     private void handleSave() {
         System.out.print("Путь для сохранения (например, save.json): ");
@@ -439,7 +432,6 @@ public final class ConsoleGame {
         }
     }
 
-    // ==================== ВСПОМОГАТЕЛЬНЫЕ ====================
 
     private void printStatistics() {
         System.out.println("────────────────────────────────────────");
@@ -460,12 +452,12 @@ public final class ConsoleGame {
                 "Ваше поле:", "Поле противника:"
         );
         printStatistics();
-        System.out.println("══════════════════════════════════════════════════");
+        System.out.println("────────────────────────────────────────");
         System.out.println(winner.equals(human.name())
-                ? "🏆 ПОБЕДА! Вы потопили все корабли бота!"
-                : "💀 ПОРАЖЕНИЕ! Бот потопил все ваши корабли.");
+                ? "ЮХУУУУ!!! ПОБЕДА!!! Вы потопили все корабли бота!"
+                : "АЙ БЕДА. ПОРАЖЕНИЕ! Бот потопил все ваши корабли.");
         System.out.println("Всего раундов: " + round);
-        System.out.println("══════════════════════════════════════════════════");
+        System.out.println("────────────────────────────────────────");
     }
 
     private Coordinate parseCoordinateSimple(String input) {

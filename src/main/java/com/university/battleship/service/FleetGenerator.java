@@ -34,11 +34,9 @@ public final class FleetGenerator {
     public Fleet generate(int mineCount) {
         List<Ship> ships = new ArrayList<>();
 
-        // Сортируем типы кораблей по убыванию размера (линкор → катера)
         List<ShipType> sortedTypes = new ArrayList<>(List.of(ShipType.values()));
         sortedTypes.sort(Comparator.comparingInt(ShipType::getSize).reversed());
 
-        // Размещаем корабли от больших к маленьким
         for (ShipType type : sortedTypes) {
             for (int i = 0; i < type.getCount(); i++) {
                 Ship ship = placeShip(type, ships);
@@ -46,7 +44,6 @@ public final class FleetGenerator {
             }
         }
 
-        // Размещаем мины
         List<Mine> mines = placeRandomMines(ships, mineCount);
 
         return new Fleet(ships, mines);
@@ -66,7 +63,6 @@ public final class FleetGenerator {
 
         for (int row = 0; row < Coordinate.BOARD_SIZE; row++) {
             for (int col = 0; col < Coordinate.BOARD_SIZE; col++) {
-                // Горизонтальное размещение
                 if (col + type.getSize() <= Coordinate.BOARD_SIZE) {
                     List<Coordinate> horizontal = new ArrayList<>();
                     for (int i = 0; i < type.getSize(); i++) {
@@ -78,7 +74,6 @@ public final class FleetGenerator {
                     }
                 }
 
-                // Вертикальное размещение (только для кораблей > 1 клетки)
                 if (type.getSize() > 1 && row + type.getSize() <= Coordinate.BOARD_SIZE) {
                     List<Coordinate> vertical = new ArrayList<>();
                     for (int i = 0; i < type.getSize(); i++) {

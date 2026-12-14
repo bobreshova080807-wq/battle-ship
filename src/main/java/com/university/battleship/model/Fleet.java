@@ -125,10 +125,9 @@ public final class Fleet{
      */
     public Optional<Coordinate> revealOneMine() {
         for (Mine mine : mines) {
-            Coordinate coord = mine.getCoord();
-            if (!revealedMines.contains(coord)) {
-                revealedMines.add(coord);
-                return Optional.of(coord);
+            if (!revealedMines.contains(mine.getCoord()) && !explodedMines.contains(mine.getCoord())) {
+                revealedMines.add(mine.getCoord());
+                return Optional.of(mine.getCoord());
             }
         }
         return Optional.empty();
@@ -141,11 +140,23 @@ public final class Fleet{
         explodedMines.add(coord);
     }
 
+    /**
+     * Возвращает количество активных (не взорванных и не выданных) мин.
+     *
+     * @return количество активных мин
+     */
     public int getActiveMinesCount() {
         return (int) mines.stream()
                 .filter(mine -> !revealedMines.contains(mine.getCoord())
                         && !explodedMines.contains(mine.getCoord()))
                 .count();
+    }
+
+    /**
+     * Проверяет, активна ли мина по данной координате.
+     */
+    public boolean isMineActive(Coordinate coord) {
+        return !revealedMines.contains(coord) && !explodedMines.contains(coord);
     }
 
     public Set<Coordinate> getExplodedMines() {
@@ -154,6 +165,27 @@ public final class Fleet{
 
     public Set<Coordinate> getRevealedMines() {
         return Collections.unmodifiableSet(revealedMines);
+    }
+
+    /**
+     * Возвращает случайную клетку живого корабля (не субмарина, не тральщик).
+     * Используется миной при попадании для выдачи координаты корабля.
+     *
+     * @param random генератор случайных чисел
+     * @return координата клетки корабля или пустой Optional, если все корабли убиты
+     */
+    public Optional<Coordinate> getRandomAliveShipCell(Random random) {
+        List<Coordinate> candidates = new ArrayList<>();
+        for (Ship ship : ships) {
+            if (ship.isSunk() || ship.isSubmarine() || ship.isMinesweeper()) continue;
+            for (Coordinate cell : ship.getCells()) {
+                if (!candidates.contains(cell)) {
+                    candidates.add(cell);
+                }
+            }
+        }
+        if (candidates.isEmpty()) return Optional.empty();
+        return Optional.of(candidates.get(random.nextInt(candidates.size())));
     }
 
 

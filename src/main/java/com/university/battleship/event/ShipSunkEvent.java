@@ -17,10 +17,6 @@ import java.util.List;
  */
 public record ShipSunkEvent(String shooterName, String victimName, List<Coordinate> cells, ShipType shipType)
         implements GameEvent{
-    @Override
-    public String getPlayerName(){
-        return shooterName;
-    }
 
     @Override
     public String describe(){

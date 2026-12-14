@@ -116,14 +116,12 @@ public final class GameSnapshot {
     }
 
     private static List<int[]> explodedMinesToList(Fleet fleet) {
-        // Нужно добавить метод getExplodedMines() в Fleet
         return fleet.getExplodedMines().stream()
                 .map(c -> new int[]{c.row(), c.col()})
                 .toList();
     }
 
     private static List<int[]> revealedMinesToList(Fleet fleet) {
-        // Нужно добавить метод getRevealedMines() в Fleet
         return fleet.getRevealedMines().stream()
                 .map(c -> new int[]{c.row(), c.col()})
                 .toList();
@@ -156,14 +154,12 @@ public final class GameSnapshot {
 
         Fleet fleet = new Fleet(ships, mines);
 
-        // Восстанавливаем взорванные мины (если есть)
         if (explodedMinesData != null) {
             for (int[] coord : explodedMinesData) {
                 fleet.explodeMine(new Coordinate(coord[0], coord[1]));
             }
         }
 
-        // Восстанавливаем выданные мины (если есть)
         if (revealedMinesData != null) {
             for (int[] coord : revealedMinesData) {
                 fleet.revealMine(new Coordinate(coord[0], coord[1]));

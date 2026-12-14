@@ -69,28 +69,23 @@ class TournamentStatisticsTest {
 
         TournamentStatistics stats = new TournamentStatistics(results);
 
-        // Попытка изменить список, возвращённый геттером, должна бросить исключение
         List<TournamentResult> returned = stats.getResults();
         assertThrows(UnsupportedOperationException.class, () ->
                 returned.add(new TournamentResult("B", "A", 50, 30, 20))
         );
 
-        // Статистика не изменилась
         assertEquals(1, stats.getAllGames());
     }
 
     @Test
     void statistics_protectsAgainstExternalListMutation() {
-        // Используем изменяемый список при создании
         List<TournamentResult> mutableResults = new ArrayList<>();
         mutableResults.add(new TournamentResult("A", "B", 100, 60, 40));
 
         TournamentStatistics stats = new TournamentStatistics(mutableResults);
 
-        // Меняем внешний список
         mutableResults.add(new TournamentResult("B", "A", 50, 30, 20));
 
-        // Статистика не должна поплыть — она сделала защитную копию в конструкторе
         assertEquals(1, stats.getAllGames());
     }
 }

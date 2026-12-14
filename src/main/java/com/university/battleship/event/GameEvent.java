@@ -1,31 +1,25 @@
 package com.university.battleship.event;
 
-import com.university.battleship.model.Coordinate;
-import com.university.battleship.model.ShotResult;
-import com.university.battleship.model.ShipType;
-
 /**
- * Событие игры.
+ * Интерфейс игрового события.
  *
- * <p>Механика ({@link com.university.battleship.service.GameService}) возвращает
- * список событий, а слой вывода ({@link com.university.battleship.demo.Demo}) их отображает.
+ * <p>Все события, происходящие в результате выстрела (попадание, промах,
+ * взрыв мины, потопление корабля и т.д.), реализуют этот интерфейс.
+ * События возвращаются методом {@link com.university.battleship.service.GameService#applyShot}
+ * и используются слоем отображения для вывода информации в консоль.
  *
- * <p>Запечатанный интерфейс: разрешены только 4 реализации:
- * {@link ShotEvent}, {@link ShipSunkEvent}, {@link MineExplodedEvent}, {@link GameOverEvent}.
+ * <p>Каждое событие содержит метод {@link #describe()}, возвращающий
+ * человеко-читаемое описание на русском языке.
  */
-public sealed interface GameEvent permits ShotEvent, ShipSunkEvent, MineExplodedEvent,
-        GameOverEvent, SubmarineCounterShotEvent, MineRevealedEvent, MinesweeperNoMinesEvent{
-    /**
-     * Возвращает имя игрока, которому адресовано событие.
-     *
-     * @return имя игрока
-     */
-    String getPlayerName();
+public interface GameEvent {
 
     /**
-     * Возвращает текстовое описание события для вывода в консоль.
+     * Возвращает человеко-читаемое описание события.
      *
-     * @return описание события
+     * <p>Используется слоем отображения для вывода информации в консоль.
+     * Механика игры не зависит от формата описания.
+     *
+     * @return строка с описанием события
      */
     String describe();
 }

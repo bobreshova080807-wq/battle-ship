@@ -2,27 +2,33 @@ package com.university.battleship.event;
 
 import com.university.battleship.model.Coordinate;
 
-import java.util.List;
-
 /**
- * Событие взрыва мины.
+ * Событие: мина сработала при попадании.
  *
- * <p>Фиксирует факт подрыва на мине и список повреждённых кораблей.
+ * <p>В отличие от предыдущих версий механики, мина больше не взрывается
+ * по площади и не наносит урон кораблям в радиусе. Вместо этого она
+ * выдаёт стреляющему координату одной клетки живого корабля противника
+ * (не субмарины и не тральщика) через событие {@link ShipCellRevealedEvent}.
  *
- * @param playerName имя игрока, который подорвался на мине
- * @param mineCoord  координаты мины
- * @param radius     радиус взрыва
- * @param hurtShips  координаты клеток кораблей, повреждённых взрывом
+ * <p>Это событие фиксирует сам факт срабатывания мины.
+ *
+ * @param shooterName имя игрока, который стрелял в мину
+ * @param victimName  имя игрока, чья мина сработала
+ * @param mineCoord   координата сработавшей мины
  */
-public record MineExplodedEvent(String playerName, Coordinate mineCoord, int radius, List<Coordinate> hurtShips)
-        implements GameEvent{
-    @Override
-    public String getPlayerName(){
-        return playerName;
-    }
+public record MineExplodedEvent(
+        String shooterName,
+        String victimName,
+        Coordinate mineCoord
+) implements GameEvent {
 
+    /**
+     * Возвращает описание факта срабатывания мины.
+     *
+     * @return строка вида "Игрок попал на мину в А5!"
+     */
     @Override
-    public String describe(){
-        return playerName + " подорвался на мине в " + mineCoord + "! Взрыв с радиусом " + radius + " задел " + hurtShips.size() + " кораблей.";
+    public String describe() {
+        return shooterName + " попал на мину в " + mineCoord + "!";
     }
 }

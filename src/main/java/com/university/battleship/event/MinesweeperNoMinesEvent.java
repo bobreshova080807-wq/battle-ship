@@ -12,11 +12,6 @@ public record MinesweeperNoMinesEvent(
 ) implements GameEvent {
 
     @Override
-    public String getPlayerName() {
-        return shooterName;
-    }
-
-    @Override
     public String describe() {
         return shooterName + " попал на тральщик в " + trawlerCoord
                 + ", но у него не осталось активных мин — выдавать нечего";
