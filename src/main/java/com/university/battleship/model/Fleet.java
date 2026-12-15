@@ -84,24 +84,6 @@ public final class Fleet{
     }
 
     /**
-     * Возвращает общее количество клеток всех кораблей флота.
-     *
-     * @return суммарный размер флота в клетках
-     */
-    public int getAllShipCells(){
-        return ships.stream().mapToInt(ships -> ships.getType().getSize()).sum();
-    }
-
-    /**
-     * Возвращает количество потопленных клеток (сумма размеров потопленных кораблей).
-     *
-     * @return количество потопленных клеток
-     */
-    public int getSunkCellsCount(){
-        return ships.stream().filter(Ship::isSunk).mapToInt(ship -> ship.getType().getSize()).sum();
-    }
-
-    /**
      * Помечает мину как выданную противнику.
      *
      * @param coord координаты мины
@@ -152,13 +134,6 @@ public final class Fleet{
                 .count();
     }
 
-    /**
-     * Проверяет, активна ли мина по данной координате.
-     */
-    public boolean isMineActive(Coordinate coord) {
-        return !revealedMines.contains(coord) && !explodedMines.contains(coord);
-    }
-
     public Set<Coordinate> getExplodedMines() {
         return Collections.unmodifiableSet(explodedMines);
     }
@@ -187,6 +162,5 @@ public final class Fleet{
         if (candidates.isEmpty()) return Optional.empty();
         return Optional.of(candidates.get(random.nextInt(candidates.size())));
     }
-
 
 }

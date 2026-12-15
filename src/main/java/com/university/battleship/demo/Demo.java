@@ -106,27 +106,27 @@ public class Demo {
             break;
         }
 
-        System.out.println("\n=== ДЕМО ПОДВОДНОЙ ЛОДКИ ===\n");
+        System.out.println("\n**** ДЕМО ПОДВОДНОЙ ЛОДКИ ****\n");
 
         Ship submarine = new Ship(ShipType.SUBMARINE, List.of(new Coordinate(5, 5)));
-        Ship boat = new Ship(ShipType.BOAT, List.of(new Coordinate(5, 6)));  // Рядом с подлодкой!
+        Ship boat = new Ship(ShipType.BOAT, List.of(new Coordinate(5, 6)));
         Fleet demoFleet = new Fleet(List.of(submarine, boat), List.of());
-        Player demoPlayer = new Player("Подводник", demoFleet, new Board(demoFleet), new Knowledge());
+        Player demoPlayer = new Player("Адмирал А", demoFleet, new Board(demoFleet), new Knowledge());
 
         Ship hunterShip = new Ship(ShipType.BOAT, List.of(new Coordinate(5, 5)));
         Fleet hunterFleet = new Fleet(List.of(hunterShip), List.of());
-        Player hunter = new Player("Охотник", hunterFleet, new Board(hunterFleet), new Knowledge());
+        Player hunter = new Player("Боцман Б", hunterFleet, new Board(hunterFleet), new Knowledge());
 
         System.out.println("Подлодка может касаться кораблей (катер стоит в (5,6))");
-        System.out.println("Охотник стреляет в (5,5) — попадает в подлодку\n");
+        System.out.println("Боцман Б стреляет в (5,5) — попадает в подлодку\n");
 
         List<GameEvent> eventsSubmarine = gameService.applyShot(hunter, demoPlayer, new Coordinate(5, 5));
         for (GameEvent event : eventsSubmarine) {
             System.out.println("  " + event.describe());
         }
-        System.out.println("Корабль охотника потоплен: " + hunterShip.isSunk());
+        System.out.println("Корабль Боцмана Б потоплен: " + hunterShip.isSunk());
 
-        System.out.println("\n=== ДЕМО МИННОГО ТРАЛЬЩИКА ===\n");
+        System.out.println("\n**** ДЕМО МИННОГО ТРАЛЬЩИКА ****\n");
 
         Ship trawler = new Ship(ShipType.MINESWEEPER,
                 List.of(new Coordinate(3, 3), new Coordinate(3, 4)));

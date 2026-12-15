@@ -5,19 +5,15 @@ import java.util.Objects;
 /**
  * Морская мина.
  *
- * <p>При попадании взрывается по площади, повреждая корабли в радиусе.
- * Радиус взрыва по умолчанию равен 1 (область 3×3).
+ * <p>При попадании выдает координату одного случайного корабля.
  *
  * @param coord  координаты мины на поле
- * @param radius радиус взрыва (должен быть >= 1)
+ * @param radius радиус
  */
 public record Mine(Coordinate coord, int radius){
 
     /**
      * Компактный конструктор с валидацией.
-     *
-     * @throws NullPointerException     если coord null
-     * @throws IllegalArgumentException если radius < 1
      */
     public Mine{
         Objects.requireNonNull(coord, "Координаты мины не могут быть пустыми.");
@@ -27,7 +23,7 @@ public record Mine(Coordinate coord, int radius){
     }
 
     /**
-     * Создаёт мину с радиусом взрыва 1 (область 3×3).
+     * Создаёт мину.
      *
      * @param coord координаты мины
      */
@@ -47,7 +43,7 @@ public record Mine(Coordinate coord, int radius){
     /**
      * Возвращает радиус мины.
      *
-     * @return радиус взрыва мины
+     * @return радиус мины
      */
     public int getRadius(){
         return radius;

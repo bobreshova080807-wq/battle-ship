@@ -14,12 +14,6 @@ import java.util.List;
  * <p>Восстанавливает полную партию из сохранённого состояния.
  * Используется для продолжения прерванной игры или анализа позиции.
  *
- * <p>Пример использования:
- * <pre>{@code
- * GameLoader loader = new GameLoader();
- * GameState state = loader.load(new File("game.json"));
- * Player[] players = loader.restorePlayers(state);
- * }</pre>
  */
 public final class GameLoader {
 

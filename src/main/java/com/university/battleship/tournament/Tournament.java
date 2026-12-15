@@ -19,9 +19,6 @@ import java.util.Random;
  * {@link GameService} и {@link FleetGenerator}, но общий {@link Random}
  * (для воспроизводимости).
  *
- * <p>Имеет предохранитель от бесконечных циклов: если партия
- * не завершается за {@value #MAX_SHOTS_PER_GAME} выстрелов,
- * выбрасывается {@link IllegalStateException}.
  */
 public final class Tournament {
     private final int countGame;

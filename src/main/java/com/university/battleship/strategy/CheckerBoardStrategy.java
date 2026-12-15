@@ -43,10 +43,6 @@ public final class CheckerBoardStrategy implements ShotStrategy {
      *       {@link IllegalStateException}</li>
      * </ol>
      *
-     * <p>Такой порядок гарантирует, что стратегия сначала "пройдёт" по
-     * половине поля, а затем — по второй половине, что эффективно
-     * для поиска кораблей длиной ≥ 2 клеток.
-     *
      * @param knowledge карта знаний игрока о поле противника
      * @return координата для выстрела
      * @throws IllegalStateException если все клетки уже обстреляны

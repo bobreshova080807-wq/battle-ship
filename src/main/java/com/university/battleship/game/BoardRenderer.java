@@ -8,14 +8,13 @@ import com.university.battleship.model.*;
  * <p>Использует русские буквы А-К (без Ё и Й) для столбцов.
  * Клетки отображаются с границами из Unicode-символов.
  *
- * <p>Ширина сегмента клетки согласована с шириной сегмента границы:
+ * <p>Легенда символов:
  * <ul>
- *   <li>Шапка: "    " + " " + c + "  " = 4 + 4 = 4 символа на клетку</li>
- *   <li>Граница: "   ┌" + "───┬" = 4 + 4 = 4 символа на клетку</li>
- *   <li>Строка: " %2d│" + " " + symbol + " │" = 4 + 4 = 4 символа на клетку</li>
+ *   <li>Своё поле: ■ — корабль, S — подлодка, T — тральщик, * — мина</li>
+ *   <li>Поле противника: . — не обстреляно, O — промах, X — попадание</li>
+ *   <li>Потопленные: # — корабль, ⊥ — тральщик, ● — подлодка</li>
+ *   <li>Мины: ! — сработавшая, * — известная (выдана тральщиком)</li>
  * </ul>
- * Благодаря этому буквы шапки всегда стоят ровно над центром клеток,
- * независимо от того, первое поле или второе.
  */
 public final class BoardRenderer {
 
@@ -24,13 +23,13 @@ public final class BoardRenderer {
 
     private BoardRenderer() {}
 
-    public static char colToLetter(int col) {
-        if (col < 0 || col >= COLS.length) {
-            throw new IndexOutOfBoundsException("Недопустимый индекс столбца: " + col);
-        }
-        return COLS[col];
-    }
 
+    /**
+     * Возвращает индекс столбца по его букве.
+     *
+     * @param letter русская буква столбца (А, Б, В, Г, Д, Е, Ж, З, И, К)
+     * @return индекс столбца (0-9) или -1, если буква не распознана
+     */
     public static int letterToCol(char letter) {
         for (int i = 0; i < COLS.length; i++) {
             if (COLS[i] == letter) return i;
@@ -38,6 +37,12 @@ public final class BoardRenderer {
         return -1;
     }
 
+    /**
+     * Форматирует координату в строку вида "А5".
+     *
+     * @param coord координата клетки
+     * @return строковое представление координаты
+     */
     public static String formatCoordinate(Coordinate coord) {
         return COLS[coord.col()] + "" + (coord.row() + 1);
     }
@@ -45,11 +50,18 @@ public final class BoardRenderer {
     /**
      * Отрисовывает два поля рядом с границами клеток.
      *
-     * <p>Отступ шапки (4 пробела) совпадает с отступом границы ("   ┌"),
-     * поэтому буквы обоих полей стоят ровно по центру клеток.
+     * <p>Левое поле — физическое поле игрока (показывает все корабли и мины).
+     * Правое поле — знания игрока о поле противника.
+     *
+     * @param humanBoard  физическое поле игрока
+     * @param humanFleet  флот игрока (для определения типа кораблей)
+     * @param botKnowledge знания игрока о поле бота
+     * @param botFleet    флот бота (для отображения типа потопленных кораблей)
+     * @param title1      заголовок левого поля
+     * @param title2      заголовок правого поля
      */
     public static void printTwoBoards(Board humanBoard, Fleet humanFleet,
-                                      Knowledge botKnowledge,
+                                      Knowledge botKnowledge, Fleet botFleet,
                                       String title1, String title2) {
         int gap = 8;
 
@@ -85,7 +97,7 @@ public final class BoardRenderer {
             System.out.printf(" %2d│", r + 1);
             for (int c = 0; c < Coordinate.BOARD_SIZE; c++) {
                 Coordinate coord = new Coordinate(r, c);
-                String symbol = getBotCellSymbol(botKnowledge, coord);
+                String symbol = getBotCellSymbol(botKnowledge, botFleet, coord);
                 System.out.print(" " + symbol + " │");
             }
             System.out.println();
@@ -114,6 +126,10 @@ public final class BoardRenderer {
 
     /**
      * Отрисовывает одно поле с границами (для расстановки).
+     *
+     * @param board  физическое поле
+     * @param fleet  флот (для определения типа кораблей)
+     * @param title  заголовок поля
      */
     public static void printBoard(Board board, Fleet fleet, String title) {
         System.out.println(title);
@@ -154,6 +170,21 @@ public final class BoardRenderer {
     /**
      * Возвращает символ клетки для своего поля игрока.
      *
+     * <p>Отображение:
+     * <ul>
+     *   <li>■ — обычный корабль (линкор, крейсер, эсминец, катер)</li>
+     *   <li>S — подлодка</li>
+     *   <li>T — тральщик</li>
+     *   <li>* — мина</li>
+     *   <li>X — подбит (попадание)</li>
+     *   <li># — потоплен (обычный корабль)</li>
+     *   <li>⊥ — потоплен тральщик</li>
+     *   <li>● — потоплена подлодка</li>
+     *   <li>O — промах противника</li>
+     *   <li>! — сработавшая мина</li>
+     *   <li>. — вода</li>
+     * </ul>
+     *
      * @param board физическое поле игрока
      * @param fleet флот игрока
      * @param coord координата клетки
@@ -177,12 +208,11 @@ public final class BoardRenderer {
             }
             case MISS -> "O";
             case MINE_EXPLODED -> "!";
-            case CLEARED -> "C";
             default -> {
                 if (ship != null) {
                     if (ship.isSubmarine()) yield "S";
                     if (ship.isMinesweeper()) yield "T";
-                    yield "S";
+                    yield "■";
                 }
                 if (mine != null) yield "*";
                 yield ".";
@@ -193,12 +223,34 @@ public final class BoardRenderer {
     /**
      * Возвращает символ клетки для поля противника (из знаний игрока).
      *
+     * <p>Для потопленных кораблей отображает тип:
+     * <ul>
+     *   <li>⊥ — потоплен тральщик</li>
+     *   <li>● — потоплена подлодка</li>
+     *   <li># — потоплен обычный корабль</li>
+     *   <li>X — подбит (попадание)</li>
+     *   <li>O — промах</li>
+     *   <li>* — выданная мина</li>
+     *   <li>! — сработавшая мина</li>
+     *   <li>S — известная клетка корабля (выдана миной) </li>
+     *   <li>. — вода</li>
+     * </ul>
+     *
      * @param knowledge знания игрока о поле противника
-     * @param coord координата клетки
+     * @param botFleet  флот противника (для определения типа потопленного корабля)
+     * @param coord     координата клетки
      * @return символ для отображения
      */
-    private static String getBotCellSymbol(Knowledge knowledge, Coordinate coord) {
+    private static String getBotCellSymbol(Knowledge knowledge, Fleet botFleet, Coordinate coord) {
         CellState state = knowledge.getState(coord);
+
+        if (state == CellState.SUNK && botFleet != null) {
+            Ship ship = botFleet.getShipAt(coord);
+            if (ship != null) {
+                if (ship.isMinesweeper()) return "⊥";
+                if (ship.isSubmarine()) return "●";
+            }
+        }
 
         return switch (state) {
             case WATER -> ".";
@@ -212,6 +264,13 @@ public final class BoardRenderer {
         };
     }
 
+    /**
+     * Выравнивает строку по левому краю до заданной ширины.
+     *
+     * @param s     исходная строка
+     * @param width требуемая ширина
+     * @return выровненная строка
+     */
     private static String padRight(String s, int width) {
         return String.format("%-" + width + "s", s);
     }

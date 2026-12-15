@@ -6,10 +6,6 @@ import java.util.List;
 /**
  * Координаты клетки на поле 10×10.
  *
- * <p>Используется как immutable-ключ для клеток в {@link java.util.Map}.
- * Record автоматически генерирует {@link #equals(Object)}, {@link #hashCode()}
- * и {@link #toString()}.
- *
  * @param row номер строки (0-9, сверху вниз)
  * @param col номер столбца (0-9, слева направо)
  */
@@ -67,9 +63,8 @@ public record Coordinate(int row, int col) {
 
     /**
      * Возвращает все клетки в заданном радиусе (включая диагонали).
-     * Используется для взрыва мины.
      *
-     * @param radius радиус (1 = область 3×3, 2 = область 5×5)
+     * @param radius радиус
      * @return список координат в радиусе (включая саму клетку)
      */
     public List<Coordinate> inRadius(int radius){

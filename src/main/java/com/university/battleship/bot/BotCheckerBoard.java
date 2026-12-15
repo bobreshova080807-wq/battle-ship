@@ -16,6 +16,11 @@ import java.util.Random;
 public final class BotCheckerBoard implements Bot {
     private final CheckerBoardStrategy strategy;
 
+    /**
+     * Создаёт бота с заданным генератором случайных чисел.
+     *
+     * @param random генератор случайных чисел
+     */
     public BotCheckerBoard(Random random) {
         this.strategy = new CheckerBoardStrategy(random);
     }

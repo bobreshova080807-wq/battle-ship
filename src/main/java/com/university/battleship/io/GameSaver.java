@@ -14,11 +14,6 @@ import java.io.IOException;
  * <p>Использует библиотеку Jackson для сериализации.
  * Сохраняет полное состояние партии для последующего восстановления.
  *
- * <p>Пример использования:
- * <pre>{@code
- * GameSaver saver = new GameSaver();
- * saver.save(player1, player2, 42, 10, new File("game.json"));
- * }</pre>
  */
 public final class GameSaver {
 

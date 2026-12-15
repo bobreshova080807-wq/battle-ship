@@ -19,13 +19,6 @@ import java.util.stream.IntStream;
  * <p>Вместо готовых стратегий принимает фабрики стратегий — функции,
  * которые создают стратегию из генератора случайных чисел.
  *
- * <p>Пример использования:
- * <pre>{@code
- * TournamentParallel parallel = new TournamentParallel(1000, 3, 42, 4);
- * Function<Random, ShotStrategy> factory1 = BotRandom::new;
- * Function<Random, ShotStrategy> factory2 = BotSmart::new;
- * TournamentStatistics stats = parallel.run(factory1, factory2);
- * }</pre>
  */
 public final class TournamentParallel {
     private final int gameCount;

@@ -82,15 +82,16 @@ public final class ConsoleGame {
         System.out.println("    НАЧАЛО ИГРЫ");
         System.out.println();
         System.out.println("Легенда своего поля:");
-        System.out.println("  S — корабль/подлодка, T — тральщик, * — мина");
+        System.out.println("  ■ — корабль, S — подлодка, T — тральщик, * — мина");
         System.out.println("  X — подбит, # — потоплен, O — промах противника");
         System.out.println("  ⊥ — потоплен тральщик, ● — потоплена подлодка");
         System.out.println("  ! — сработавшая мина");
         System.out.println();
         System.out.println("Легенда поля противника:");
-        System.out.println("  . — не обстреляно, o — промах, X — попадание");
+        System.out.println("  . — не обстреляно, O — промах, X — попадание");
         System.out.println("  # — потоплен, ! — сработавшая мина");
         System.out.println("  * — известная мина (выдана тральщиком)");
+        System.out.println("  ⊥ — потоплен тральщик, ● — потоплена подлодка");
         System.out.println("  S — известная клетка корабля (выдана миной)");
         System.out.println();
         System.out.println("Команды во время хода: save, load, exit");
@@ -142,11 +143,11 @@ public final class ConsoleGame {
         try {
             GameSnapshot snapshot = GameSnapshot.load(Path.of(pathStr));
             applySnapshot(snapshot);
-            System.out.println("✓ Игра загружена из " + pathStr);
+            System.out.println("  Игра загружена из " + pathStr);
             System.out.println("  Раунд: " + round + ", ход: " + current.name());
             return true;
         } catch (IOException e) {
-            System.out.println("✗ Ошибка загрузки: " + e.getMessage());
+            System.out.println("  Ошибка загрузки: " + e.getMessage());
             System.out.println("  Начинаем новую партию.");
             return false;
         }
@@ -154,14 +155,6 @@ public final class ConsoleGame {
 
     /**
      * Применяет снимок состояния к текущей игре.
-     *
-     * <p>Именно этот метод обеспечивает выполнение требования
-     * <b>«повтор партии из журнала даёт ту же позицию»</b>: после загрузки
-     * оба {@link Board}, оба {@link Knowledge}, оба {@link Fleet} (с hitCells
-     * кораблей и взорванными/выданными минами), номер раунда и очередь хода
-     * восстанавливаются побитово идентичными моменту сохранения. Поэтому
-     * продолжение партии из загруженного состояния даёт ту же позицию, что
-     * и непрерывная партия.
      *
      * @param snapshot снимок состояния
      */
@@ -313,7 +306,26 @@ public final class ConsoleGame {
         }
     }
 
-
+    /**
+     * Запускает основной игровой цикл.
+     *
+     * <p>Метод поочерёдно передаёт ход игроку и боту. Серия выстрелов
+     * продолжается до первого промаха, после чего ход переходит к противнику.
+     *
+     * <p>В начале каждого раунда отрисовываются оба поля и выводится
+     * текущая статистика (количество оставшихся кораблей и мин).
+     * После каждого выстрела проверяется условие победы (полное уничтожение
+     * кораблей, подлодок и тральщиков противника).
+     *
+     * <p>Во время хода игрока поддерживаются специальные команды:
+     * <ul>
+     *   <li>{@code save} — сохранить текущее состояние партии в JSON</li>
+     *   <li>{@code load} — загрузить состояние партии из JSON</li>
+     *   <li>{@code exit} — немедленно завершить игру</li>
+     * </ul>
+     *
+     * <p>Цикл завершается при определении победителя или при выходе игрока.
+     */
     public void play() {
         boolean gameRunning = true;
         while (gameRunning) {
@@ -321,7 +333,7 @@ public final class ConsoleGame {
             System.out.println();
             BoardRenderer.printTwoBoards(
                     humanBoard, humanFleet,
-                    human.knowledge(),
+                    human.knowledge(), bot.fleet(),
                     "Ваше поле:", "Поле противника:"
             );
             printStatistics();
@@ -448,7 +460,7 @@ public final class ConsoleGame {
         System.out.println();
         BoardRenderer.printTwoBoards(
                 humanBoard, humanFleet,
-                human.knowledge(),
+                human.knowledge(), bot.fleet(),
                 "Ваше поле:", "Поле противника:"
         );
         printStatistics();

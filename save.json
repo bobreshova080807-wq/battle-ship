@@ -1,132 +1,132 @@
 {
   "seed": -5025562857975149833,
-  "round": 48,
+  "round": 1,
   "currentPlayer": "Игрок",
   "humanBoard": [
     [
+      "SHIP",
+      "SHIP",
+      "SHIP",
+      "WATER",
+      "WATER",
+      "WATER",
+      "SHIP",
+      "WATER",
+      "WATER",
+      "MINE"
+    ],
+    [
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "SUBMARINE",
+      "WATER",
+      "SHIP",
+      "WATER",
+      "WATER",
+      "SHIP"
+    ],
+    [
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "SHIP",
+      "WATER",
+      "WATER",
+      "SHIP"
+    ],
+    [
+      "WATER",
+      "SHIP",
+      "WATER",
       "SUBMARINE",
       "WATER",
       "WATER",
       "WATER",
-      "MISS",
-      "SHIP",
       "WATER",
-      "SHIP",
-      "MISS",
+      "WATER",
       "WATER"
     ],
     [
       "WATER",
-      "HIT",
-      "MINESWEEPER",
-      "MISS",
+      "SHIP",
       "WATER",
-      "HIT",
       "WATER",
       "SHIP",
       "WATER",
+      "WATER",
+      "WATER",
+      "SHIP",
       "WATER"
     ],
     [
-      "MISS",
-      "WATER",
-      "MISS",
       "WATER",
       "WATER",
-      "SHIP",
-      "MISS",
-      "SHIP",
-      "MISS",
-      "WATER"
-    ],
-    [
-      "SHIP",
-      "SHIP",
-      "SHIP",
-      "SHIP",
-      "WATER",
-      "WATER",
-      "WATER",
-      "WATER",
-      "WATER",
-      "SHIP"
-    ],
-    [
-      "WATER",
-      "WATER",
-      "MISS",
-      "WATER",
-      "MISS",
-      "WATER",
-      "MISS",
-      "WATER",
-      "MISS",
-      "SHIP"
-    ],
-    [
-      "WATER",
-      "MINE_EXPLODED",
-      "WATER",
-      "WATER",
-      "SHIP",
-      "HIT",
-      "WATER",
-      "MISS",
-      "WATER",
-      "MISS"
-    ],
-    [
-      "MISS",
-      "WATER",
-      "HIT",
-      "WATER",
-      "MISS",
-      "WATER",
-      "MISS",
-      "WATER",
-      "MISS",
-      "WATER"
-    ],
-    [
       "MINE",
-      "MISS",
-      "SHIP",
-      "WATER",
       "WATER",
       "SHIP",
       "WATER",
       "WATER",
-      "SHIP",
-      "MISS"
-    ],
-    [
-      "WATER",
-      "WATER",
-      "MISS",
-      "WATER",
-      "MISS",
-      "WATER",
-      "MISS",
       "WATER",
       "WATER",
       "WATER"
     ],
     [
-      "SUBMARINE",
-      "MISS",
+      "MINESWEEPER",
       "WATER",
-      "SUNK",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER"
+    ],
+    [
+      "MINESWEEPER",
+      "WATER",
+      "WATER",
+      "SHIP",
+      "SHIP",
+      "SHIP",
+      "SHIP",
+      "WATER",
+      "WATER",
+      "WATER"
+    ],
+    [
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "SHIP",
+      "MINE"
+    ],
+    [
+      "WATER",
+      "SHIP",
       "WATER",
       "WATER",
       "WATER",
       "SHIP",
       "WATER",
-      "MINE_EXPLODED"
+      "WATER",
+      "WATER",
+      "WATER"
     ]
   ],
   "botBoard": [
     [
-      "MISS",
+      "WATER",
       "WATER",
       "WATER",
       "SHIP",
@@ -135,106 +135,106 @@
       "WATER",
       "SUBMARINE",
       "WATER",
-      "MISS"
+      "WATER"
     ],
     [
-      "MISS",
-      "MISS",
+      "WATER",
+      "WATER",
       "WATER",
       "SHIP",
-      "MISS",
-      "MISS",
-      "MISS",
+      "WATER",
+      "WATER",
+      "WATER",
       "WATER",
       "WATER",
       "WATER"
     ],
     [
-      "SUNK",
-      "MISS",
+      "SHIP",
       "WATER",
-      "MISS",
+      "WATER",
+      "WATER",
       "WATER",
       "WATER",
       "MINE",
-      "SUNK",
-      "WATER",
-      "SHIP"
-    ],
-    [
-      "MISS",
-      "WATER",
-      "WATER",
-      "WATER",
       "SHIP",
-      "MISS",
-      "MINE_EXPLODED",
-      "SUNK",
       "WATER",
       "SHIP"
     ],
     [
       "WATER",
-      "MISS",
-      "WATER",
-      "MISS",
       "WATER",
       "WATER",
       "WATER",
-      "SUNK",
-      "WATER",
-      "WATER"
-    ],
-    [
-      "MISS",
       "SHIP",
       "WATER",
-      "SUNK",
+      "MINE",
+      "SHIP",
       "WATER",
-      "MISS",
+      "SHIP"
+    ],
+    [
       "WATER",
-      "SUNK",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "SHIP",
       "WATER",
       "WATER"
     ],
     [
-      "MISS",
+      "WATER",
+      "SHIP",
+      "WATER",
+      "SHIP",
       "WATER",
       "WATER",
-      "SUNK",
       "WATER",
-      "SUNK",
-      "WATER",
-      "MISS",
+      "SHIP",
       "WATER",
       "WATER"
     ],
     [
-      "SUNK",
-      "SUNK",
-      "MISS",
-      "SUNK",
-      "MISS",
-      "SUNK",
+      "WATER",
+      "WATER",
+      "WATER",
+      "SHIP",
+      "WATER",
+      "SHIP",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER"
+    ],
+    [
+      "MINESWEEPER",
+      "MINESWEEPER",
+      "WATER",
+      "SHIP",
+      "WATER",
+      "SHIP",
       "SUBMARINE",
       "WATER",
       "WATER",
-      "MISS"
+      "WATER"
     ],
     [
-      "MISS",
-      "WATER",
-      "WATER",
-      "MISS",
-      "MISS",
-      "SUNK",
       "WATER",
       "WATER",
       "WATER",
-      "SUNK"
+      "WATER",
+      "WATER",
+      "SHIP",
+      "WATER",
+      "WATER",
+      "WATER",
+      "SHIP"
     ],
     [
-      "MINE_EXPLODED",
+      "MINE",
       "SHIP",
       "WATER",
       "WATER",
@@ -243,12 +243,11 @@
       "WATER",
       "WATER",
       "WATER",
-      "SUNK"
+      "SHIP"
     ]
   ],
   "humanKnowledge": [
     [
-      "MISS",
       "WATER",
       "WATER",
       "WATER",
@@ -257,106 +256,107 @@
       "WATER",
       "WATER",
       "WATER",
-      "MISS"
+      "WATER",
+      "WATER"
     ],
     [
-      "MISS",
-      "MISS",
       "WATER",
       "WATER",
-      "MISS",
-      "MISS",
-      "MISS",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
       "WATER",
       "WATER",
       "WATER"
     ],
     [
-      "SUNK",
-      "MISS",
-      "WATER",
-      "MISS",
       "WATER",
       "WATER",
       "WATER",
-      "SUNK",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER"
+    ],
+    [
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
       "WATER",
       "WATER"
     ],
     [
-      "MISS",
       "WATER",
       "WATER",
       "WATER",
-      "KNOWN_SHIP",
-      "MISS",
-      "MINE_EXPLODED",
-      "SUNK",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER"
+    ],
+    [
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER"
+    ],
+    [
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER"
+    ],
+    [
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
       "WATER",
       "WATER"
     ],
     [
       "WATER",
-      "MISS",
-      "WATER",
-      "MISS",
       "WATER",
       "WATER",
       "WATER",
-      "SUNK",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
       "WATER",
       "WATER"
     ],
     [
-      "MISS",
       "WATER",
-      "WATER",
-      "SUNK",
-      "WATER",
-      "MISS",
-      "WATER",
-      "SUNK",
-      "WATER",
-      "WATER"
-    ],
-    [
-      "MISS",
-      "WATER",
-      "WATER",
-      "SUNK",
-      "WATER",
-      "SUNK",
-      "WATER",
-      "MISS",
-      "WATER",
-      "WATER"
-    ],
-    [
-      "SUNK",
-      "SUNK",
-      "MISS",
-      "SUNK",
-      "MISS",
-      "SUNK",
-      "WATER",
-      "WATER",
-      "WATER",
-      "MISS"
-    ],
-    [
-      "MISS",
-      "WATER",
-      "WATER",
-      "MISS",
-      "MISS",
-      "SUNK",
-      "WATER",
-      "WATER",
-      "WATER",
-      "SUNK"
-    ],
-    [
-      "MINE_EXPLODED",
       "WATER",
       "WATER",
       "WATER",
@@ -365,7 +365,7 @@
       "WATER",
       "WATER",
       "WATER",
-      "SUNK"
+      "WATER"
     ]
   ],
   "botKnowledge": [
@@ -374,35 +374,23 @@
       "WATER",
       "WATER",
       "WATER",
-      "MISS",
       "WATER",
       "WATER",
-      "WATER",
-      "MISS",
-      "WATER"
-    ],
-    [
-      "WATER",
-      "HIT",
-      "WATER",
-      "MISS",
-      "WATER",
-      "HIT",
       "WATER",
       "WATER",
       "WATER",
       "WATER"
     ],
     [
-      "MISS",
-      "WATER",
-      "MISS",
       "WATER",
       "WATER",
       "WATER",
-      "MISS",
-      "KNOWN_SHIP",
-      "MISS",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
       "WATER"
     ],
     [
@@ -420,74 +408,86 @@
     [
       "WATER",
       "WATER",
-      "MISS",
-      "WATER",
-      "MISS",
-      "WATER",
-      "MISS",
-      "WATER",
-      "MISS",
-      "WATER"
-    ],
-    [
-      "WATER",
-      "KNOWN_MINE",
-      "WATER",
-      "WATER",
-      "WATER",
-      "HIT",
-      "WATER",
-      "MISS",
-      "WATER",
-      "MISS"
-    ],
-    [
-      "MISS",
-      "WATER",
-      "HIT",
-      "WATER",
-      "MISS",
-      "WATER",
-      "MISS",
-      "WATER",
-      "MISS",
-      "WATER"
-    ],
-    [
-      "WATER",
-      "MISS",
       "WATER",
       "WATER",
       "WATER",
       "WATER",
       "WATER",
-      "WATER",
-      "WATER",
-      "MISS"
-    ],
-    [
-      "WATER",
-      "WATER",
-      "MISS",
-      "WATER",
-      "MISS",
-      "WATER",
-      "MISS",
       "WATER",
       "WATER",
       "WATER"
     ],
     [
       "WATER",
-      "MISS",
-      "WATER",
-      "SUNK",
       "WATER",
       "WATER",
       "WATER",
       "WATER",
       "WATER",
-      "MINE_EXPLODED"
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER"
+    ],
+    [
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER"
+    ],
+    [
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER"
+    ],
+    [
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER"
+    ],
+    [
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER"
+    ],
+    [
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER",
+      "WATER"
     ]
   ],
   "humanShips": [
@@ -495,112 +495,97 @@
       "type": "BATTLESHIP",
       "cells": [
         [
-          3,
+          7,
+          3
+        ],
+        [
+          7,
+          4
+        ],
+        [
+          7,
+          5
+        ],
+        [
+          7,
+          6
+        ]
+      ],
+      "hitCells": []
+    },
+    {
+      "type": "CRUISER",
+      "cells": [
+        [
+          0,
+          6
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2,
+          6
+        ]
+      ],
+      "hitCells": []
+    },
+    {
+      "type": "CRUISER",
+      "cells": [
+        [
+          0,
           0
         ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ]
+      ],
+      "hitCells": []
+    },
+    {
+      "type": "DESTROYER",
+      "cells": [
         [
           3,
           1
         ],
         [
-          3,
-          2
-        ],
-        [
-          3,
-          3
+          4,
+          1
         ]
       ],
       "hitCells": []
-    },
-    {
-      "type": "CRUISER",
-      "cells": [
-        [
-          0,
-          7
-        ],
-        [
-          1,
-          7
-        ],
-        [
-          2,
-          7
-        ]
-      ],
-      "hitCells": []
-    },
-    {
-      "type": "CRUISER",
-      "cells": [
-        [
-          0,
-          5
-        ],
-        [
-          1,
-          5
-        ],
-        [
-          2,
-          5
-        ]
-      ],
-      "hitCells": [
-        [
-          1,
-          5
-        ]
-      ]
     },
     {
       "type": "DESTROYER",
       "cells": [
         [
-          5,
+          4,
           4
         ],
         [
           5,
-          5
+          4
         ]
       ],
-      "hitCells": [
-        [
-          5,
-          5
-        ]
-      ]
+      "hitCells": []
     },
     {
       "type": "DESTROYER",
       "cells": [
         [
-          6,
-          2
-        ],
-        [
-          7,
-          2
-        ]
-      ],
-      "hitCells": [
-        [
-          6,
-          2
-        ]
-      ]
-    },
-    {
-      "type": "DESTROYER",
-      "cells": [
-        [
-          3,
+          1,
           9
         ],
         [
-          4,
+          2,
           9
         ]
       ],
@@ -610,27 +595,12 @@
       "type": "MINESWEEPER",
       "cells": [
         [
-          1,
-          1
+          6,
+          0
         ],
         [
-          1,
-          2
-        ]
-      ],
-      "hitCells": [
-        [
-          1,
-          1
-        ]
-      ]
-    },
-    {
-      "type": "BOAT",
-      "cells": [
-        [
           7,
-          5
+          0
         ]
       ],
       "hitCells": []
@@ -640,7 +610,7 @@
       "cells": [
         [
           9,
-          7
+          1
         ]
       ],
       "hitCells": []
@@ -649,7 +619,7 @@
       "type": "BOAT",
       "cells": [
         [
-          7,
+          8,
           8
         ]
       ],
@@ -660,22 +630,17 @@
       "cells": [
         [
           9,
-          3
+          5
         ]
       ],
-      "hitCells": [
-        [
-          9,
-          3
-        ]
-      ]
+      "hitCells": []
     },
     {
-      "type": "SUBMARINE",
+      "type": "BOAT",
       "cells": [
         [
-          9,
-          0
+          4,
+          8
         ]
       ],
       "hitCells": []
@@ -684,8 +649,18 @@
       "type": "SUBMARINE",
       "cells": [
         [
-          0,
-          0
+          1,
+          4
+        ]
+      ],
+      "hitCells": []
+    },
+    {
+      "type": "SUBMARINE",
+      "cells": [
+        [
+          3,
+          3
         ]
       ],
       "hitCells": []
@@ -693,25 +668,20 @@
   ],
   "humanMines": [
     [
-      5,
-      1
-    ],
-    [
-      9,
+      0,
       9
     ],
     [
-      7,
-      0
+      8,
+      9
+    ],
+    [
+      5,
+      2
     ]
   ],
   "humanExplodedMines": [],
-  "humanRevealedMines": [
-    [
-      5,
-      1
-    ]
-  ],
+  "humanRevealedMines": [],
   "botShips": [
     {
       "type": "BATTLESHIP",
@@ -733,24 +703,7 @@
           7
         ]
       ],
-      "hitCells": [
-        [
-          5,
-          7
-        ],
-        [
-          4,
-          7
-        ],
-        [
-          3,
-          7
-        ],
-        [
-          2,
-          7
-        ]
-      ]
+      "hitCells": []
     },
     {
       "type": "CRUISER",
@@ -768,20 +721,7 @@
           5
         ]
       ],
-      "hitCells": [
-        [
-          8,
-          5
-        ],
-        [
-          7,
-          5
-        ],
-        [
-          6,
-          5
-        ]
-      ]
+      "hitCells": []
     },
     {
       "type": "CRUISER",
@@ -799,20 +739,7 @@
           3
         ]
       ],
-      "hitCells": [
-        [
-          7,
-          3
-        ],
-        [
-          6,
-          3
-        ],
-        [
-          5,
-          3
-        ]
-      ]
+      "hitCells": []
     },
     {
       "type": "DESTROYER",
@@ -840,16 +767,7 @@
           9
         ]
       ],
-      "hitCells": [
-        [
-          9,
-          9
-        ],
-        [
-          8,
-          9
-        ]
-      ]
+      "hitCells": []
     },
     {
       "type": "DESTROYER",
@@ -877,16 +795,7 @@
           1
         ]
       ],
-      "hitCells": [
-        [
-          7,
-          0
-        ],
-        [
-          7,
-          1
-        ]
-      ]
+      "hitCells": []
     },
     {
       "type": "BOAT",
@@ -906,12 +815,7 @@
           0
         ]
       ],
-      "hitCells": [
-        [
-          2,
-          0
-        ]
-      ]
+      "hitCells": []
     },
     {
       "type": "BOAT",

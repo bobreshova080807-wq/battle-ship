@@ -200,8 +200,6 @@ public final class GameService {
         return events;
     }
 
-
-
     /**
      * Проверяет, есть ли победитель в партии.
      *

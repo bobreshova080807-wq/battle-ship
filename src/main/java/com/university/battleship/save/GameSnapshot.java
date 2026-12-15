@@ -3,9 +3,6 @@ package com.university.battleship.save;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.university.battleship.model.*;
-import com.university.battleship.service.FleetGenerator;
-import com.university.battleship.service.GameService;
-
 import java.io.*;
 import java.nio.file.Files;
 import java.nio.file.Path;

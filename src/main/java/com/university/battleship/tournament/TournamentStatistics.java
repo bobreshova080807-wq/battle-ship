@@ -16,8 +16,6 @@ import java.util.stream.Collectors;
  *   <li>Среднее количество выстрелов по всем партиям</li>
  * </ul>
  *
- * <p>Все вычисления кэшируются в конструкторе, поэтому повторные
- * вызовы геттеров и {@link #print()} не пересчитывают данные.
  */
 public final class TournamentStatistics {
 

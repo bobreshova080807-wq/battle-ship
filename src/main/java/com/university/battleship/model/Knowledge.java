@@ -10,7 +10,7 @@ import java.util.Map;
  * Отделяется от реального поля ({@link Board}) для инкапсуляции информации.
  *
  * <p>Изначально все клетки считаются необстрелянными (WATER).
- * После выстрела клетка обновляется: MISS, HIT, SUNK, MINE_EXPLODED.
+ * После выстрела клетка обновляется: MISS, HIT, SUNK и т.д.
  *
  * <p>Используется стратегиями стрельбы ({@link com.university.battleship.strategy.ShotStrategy})
  * для выбора следующей клетки.
@@ -24,7 +24,6 @@ public final class Knowledge {
     public Knowledge(){
         this.cells = new HashMap<>();
 
-        // Изначально все клетки неизвестны (WATER = не обстреляна)
         for (int r = 0; r < Coordinate.BOARD_SIZE; r++){
             for (int c = 0; c < Coordinate.BOARD_SIZE; c++){
                 cells.put(new Coordinate(c, r), CellState.WATER);
